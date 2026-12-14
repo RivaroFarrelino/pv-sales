@@ -1,0 +1,19 @@
+{% extends "base.html" %}
+{% block content %}
+<a class="back" href="/">
+  <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M15 6l-6 6 6 6"/></svg>
+  Kembali
+</a>
+<div class="empty">
+  {% if error %}
+  <h2>Terjadi kendala</h2>
+  <p>Coba lagi beberapa saat.</p>
+  {% elif item %}
+  <h2>{{ item.title }}</h2>
+  <p>Segera hadir</p>
+  {% else %}
+  <h2>Halaman tidak ditemukan</h2>
+  <p>Kembali ke beranda.</p>
+  {% endif %}
+</div>
+{% endblock %}
