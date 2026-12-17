@@ -55,7 +55,7 @@
         <div class="grid2"><div class="field"><label>Bank</label><input class="input" data-k="bank_name" value="${esc(u.bank_name || '')}" placeholder="${esc(u.sync_bank_name || 'BCA')}"></div>
         <div class="field"><label>No. rekening</label><input class="input num" data-k="bank_account" inputmode="numeric" value="${esc(u.bank_account || '')}" placeholder="${esc(u.sync_bank_account || '')}"></div></div>
         <div class="field"><label>Atas nama</label><input class="input" data-k="bank_holder" value="${esc(u.bank_holder || '')}" placeholder="${esc(u.sync_bank_holder || '')}"></div>
-        ${isNew ? '' : `<label class="row" style="gap:10px;font-weight:600"><input type="checkbox" data-k="active" ${u.active ? 'checked' : ''} style="width:20px;height:20px">Aktif</label>`}
+        ${isNew ? '' : `<label class="check"><input type="checkbox" data-k="active" ${u.active ? 'checked' : ''}>Aktif</label>`}
       </div>`,
       foot: `${isNew ? '' : '<button class="btn" data-reset>Reset PIN</button>'}<button class="btn btn-primary" data-save>Simpan</button>`,
     });

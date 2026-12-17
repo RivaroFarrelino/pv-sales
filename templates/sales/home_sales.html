@@ -3,11 +3,11 @@
 {% block content %}
 <div class="page">
   <div class="hello">
-    <div class="muted" style="font-weight:600">Hai, {{ me.name.split(' ')[0] }}</div>
     <h2>Klaim saya</h2>
+    <p>Hai, {{ me.name.split(' ')[0] }}</p>
   </div>
   <div class="stats">
-    <div class="stat hl"><small>Diproses</small><b class="num">{{ stats.proses|rupiah }}</b></div>
+    <div class="stat"><small>Diproses</small><b class="num">{{ stats.proses|rupiah }}</b></div>
     <div class="stat"><small>Cair bulan ini</small><b class="num">{{ stats.selesai_bulan|rupiah }}</b></div>
   </div>
   {% if stats.revisi %}
@@ -47,7 +47,7 @@
     <div class="ill">{{ icon('receipt') }}</div>
     <h3>Belum ada klaim</h3>
     <p>Foto struk perjalananmu, sisanya biar sistem yang baca.</p>
-    <a class="btn btn-grad" href="{{ url_for('sales.new_claim') }}" style="margin-top:18px">{{ icon('camera') }}Mulai klaim</a>
+    <a class="btn btn-primary" href="{{ url_for('sales.new_claim') }}" style="margin-top:16px">{{ icon('camera') }}Mulai klaim</a>
   </div>
   {% endif %}
 </div>
