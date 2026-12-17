@@ -57,6 +57,14 @@ def create_app():
     app.add_template_filter(tgl, "tgl")
     app.add_template_filter(initials, "initials")
 
+    @app.get("/favicon.ico")
+    def favicon():
+        return app.send_static_file("img/favicon.ico")
+
+    @app.get("/apple-touch-icon.png")
+    def apple_icon():
+        return app.send_static_file("img/apple-touch-icon.png")
+
     @app.get("/health")
     def health():
         try:
