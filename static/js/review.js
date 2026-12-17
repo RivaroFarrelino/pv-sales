@@ -138,7 +138,7 @@
       title: 'Ubah struk',
       size: 'lg',
       body: `<div class="sheet-split"><div class="sheet-photo" data-zoom><img src="${esc(r.full)}" alt=""></div><div class="stack">
-        <div class="chips">${chips}</div>
+        <div class="field"><span class="label">Kategori</span><div class="chips">${chips}</div></div>
         <div class="field"><label>Judul</label><input class="input" data-k="title" value="${esc(r.title || '')}"></div>
         <div class="field"><label>Nominal</label><div class="input-wrap"><span class="prefix">Rp</span><input class="input has-prefix num" data-k="amount" inputmode="numeric" value="${r.amount != null ? Math.round(r.amount).toLocaleString('id-ID') : ''}"></div></div>
         <div class="field"><label>Tanggal & jam</label><input class="input" type="datetime-local" data-k="trx_datetime" value="${esc(toLocalInput(r.trx_datetime))}"></div>

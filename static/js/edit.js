@@ -24,13 +24,13 @@
   function tileHtml(r) {
     const img = r._preview || r.thumb;
     if (busy(r)) {
-      const lbl = r._local ? (r._progress >= 1 ? 'Memproses foto' : `Mengunggah ${Math.round((r._progress || 0) * 100)}%`) : 'Membaca struk';
-      return `<img src="${esc(img)}" alt=""><div class="busy"><div class="bar"></div><div class="bar s"></div><div class="lbl">${lbl}</div></div>`;
+      const lbl = r._local ? (r._progress >= 1 ? 'Memproses' : `Mengunggah ${Math.round((r._progress || 0) * 100)}%`) : 'Membaca struk';
+      return `<div class="img"><img src="${esc(img)}" alt=""><div class="busy"><span class="lbl">${lbl}</span></div></div><div class="info"><div class="skel skl" style="width:80%"></div><div class="skel skl" style="width:50%;margin-top:6px"></div><div class="skel skl" style="width:40%;margin-top:8px"></div></div>`;
     }
     const top = (r.flags || []).find((f) => f.level === 'block' || f.level === 'warn');
-    const flag = top ? `<div class="flag ${top.level}">${icon('alert')}<span>${esc(short(top.code))}</span></div>` : '';
+    const flag = top ? `<span class="fl ${top.level}">${icon('alert')}${esc(short(top.code))}</span>` : '';
     const sub = [r.category_label, fdate(r.trx_datetime)].filter(Boolean).join(' · ');
-    return `<img src="${esc(img)}" alt="" loading="lazy">${flag}<div class="ov"><b>${esc(r.title || 'Isi detail struk')}</b><small>${esc(sub || 'Tanggal belum diisi')}</small><div class="amt num">${rp(r.amount)}</div></div>`;
+    return `<div class="img"><img src="${esc(img)}" alt="" loading="lazy"></div><div class="info"><b>${esc(r.title || 'Isi detail struk')}</b><small>${esc(sub || 'Tanggal belum diisi')}</small><span class="amt num">${rp(r.amount)}</span>${flag}</div>`;
   }
 
   function render() {
@@ -48,6 +48,7 @@
         el.addEventListener('click', () => openReceipt(id));
       }
       if (el._html !== html) { el.innerHTML = html; el._html = html; }
+      el.classList.toggle('block', !busy(r) && r.flag_level === 'block');
       if (prev.nextSibling !== el) prev.after(el);
       prev = el;
     });
@@ -160,7 +161,7 @@
         <div class="sheet-photo" data-zoom><img src="${esc(r.full)}" alt=""></div>
         <div class="stack">
           ${flagsHtml(r.flags, ['block', 'warn'])}
-          <div class="chips" data-cats>${chips}</div>
+          <div class="field"><span class="label">Kategori</span><div class="chips">${chips}</div></div>
           <div class="field"><label>Judul</label><input class="input" data-k="title" value="${esc(r.title || '')}" maxlength="150"></div>
           <div class="field"><label>Nominal</label><div class="input-wrap"><span class="prefix">Rp</span><input class="input has-prefix num" data-k="amount" inputmode="numeric" value="${r.amount != null ? Math.round(r.amount).toLocaleString('id-ID') : ''}"></div></div>
           <div class="field"><label>Tanggal & jam</label><input class="input" type="datetime-local" data-k="trx_datetime" value="${esc(toLocalInput(r.trx_datetime))}"></div>
@@ -169,7 +170,7 @@
           <div class="field"><label>Catatan</label><input class="input" data-k="note" value="${esc(r.note || '')}" maxlength="300"></div>
           ${flagsHtml(r.flags, ['info'])}
         </div></div>`,
-      foot: `<button class="btn btn-danger" data-del style="flex:0 0 auto">${icon('trash')}</button><button class="btn btn-primary" data-save>Simpan</button>`,
+      foot: `<button class="btn btn-danger" data-del style="flex:0 0 auto">${icon('trash')}Hapus</button><button class="btn" data-close>Batal</button><button class="btn btn-primary" data-save>Simpan</button>`,
     });
     let cat = r.category;
     $('[data-zoom]', s.el).addEventListener('click', () => lightbox(r.full));
