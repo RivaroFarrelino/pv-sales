@@ -32,7 +32,7 @@ def _users(d):
 def users_page():
     d = db()
     return render_template(
-        "admin/users.html",
+        "admin/users_admin.html",
         users=plain(_users(d)),
         brands=d.all("SELECT code, name FROM master_brand WHERE active=1 ORDER BY code"),
         depts=d.all("SELECT code, name FROM master_dept WHERE active=1 ORDER BY code"),
@@ -125,7 +125,7 @@ def master_page():
     for ent, table in (("brands", "master_brand"), ("projects", "master_project"), ("depts", "master_dept"), ("rekening", "master_rekening")):
         active_sql = "SUM(active=1)" if table != "master_rekening" else "COUNT(*)"
         stats[ent] = d.one(f"SELECT COUNT(*) AS n, {active_sql} AS active, MAX(synced_at) AS last FROM {table}")
-    return render_template("admin/master.html", stats=plain(stats), sync_ready=bool(Config.SYNC_TOKEN))
+    return render_template("admin/master_admin.html", stats=plain(stats), sync_ready=bool(Config.SYNC_TOKEN))
 
 
 @admin_bp.get("/api/admin/master/<entity>")
