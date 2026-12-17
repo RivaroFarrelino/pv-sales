@@ -1,0 +1,36 @@
+{% extends "base.html" %}
+{% from "_icons.html" import icon %}
+{% block title %}Persetujuan · PV Sales{% endblock %}
+{% block content %}
+<header class="topbar"><div class="topbar-in"><h1>Persetujuan</h1></div></header>
+<div class="page">
+  <div class="tabs">
+    <a href="?tab=menunggu" class="{{ 'on' if tab != 'riwayat' }}">Menunggu {% if waiting %}<span class="n">{{ waiting }}</span>{% endif %}</a>
+    <a href="?tab=riwayat" class="{{ 'on' if tab == 'riwayat' }}">Riwayat</a>
+  </div>
+  {% if items %}
+  <div class="clist">
+    {% for c in items %}
+    <a class="crow fade-in" href="{{ url_for('atasan.detail', cid=c.id) }}">
+      <div class="avatar">{{ c.sales_name|initials }}</div>
+      <div class="mid">
+        <b>{{ c.sales_name }}</b>
+        <small>{{ c.project_name or c.project_code }} · {{ c.receipt_count }} struk</small>
+        {% if c.flags.block or c.flags.warn %}<small class="{{ 't-red' if c.flags.block else 't-amber' }}" style="font-weight:650">{{ (c.flags.block + c.flags.warn) }} struk perlu perhatian</small>{% endif %}
+      </div>
+      <div class="end">
+        <b class="num">{{ c.total_amount|rupiah }}</b>
+        <small class="faint">{% if tab == 'riwayat' %}{{ c.status_label }}{% else %}{{ c.submitted_at|tgl(False) }}{% endif %}</small>
+      </div>
+    </a>
+    {% endfor %}
+  </div>
+  {% else %}
+  <div class="empty">
+    <div class="ill">{{ icon('check-circle') }}</div>
+    <h3>{{ 'Semua beres' if tab != 'riwayat' else 'Belum ada riwayat' }}</h3>
+    <p>{{ 'Tidak ada klaim yang menunggu persetujuanmu.' if tab != 'riwayat' else '' }}</p>
+  </div>
+  {% endif %}
+</div>
+{% endblock %}

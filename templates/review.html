@@ -1,0 +1,70 @@
+{% extends "base.html" %}
+{% from "_icons.html" import icon %}
+{% block title %}{{ claim.claim_no }} · PV Sales{% endblock %}
+{% block body_class %}{{ 'has-bottom' if mode in ('atasan','kasir') }}{% endblock %}
+{% block content %}
+{% set back = url_for('kasir.index') if mode == 'kasir' else url_for('atasan.index') if mode == 'atasan' else url_for('sales.home') %}
+<header class="topbar wide"><div class="topbar-in">
+  <a class="icon-btn" href="{{ back }}" aria-label="Kembali">{{ icon('back') }}</a>
+  <h1>{{ claim.claim_no }}</h1>
+  <span class="status" id="stLabel"><span class="dot {{ claim.tone }}"></span>{{ claim.status_label }}</span>
+</div></header>
+<div class="page wide">
+  <div class="card card-pad review-head">
+    <div class="row">
+      <div class="avatar">{{ claim.sales_name|initials }}</div>
+      <div class="spacer" style="min-width:0">
+        <b style="font-size:16px">{{ claim.sales_name }}</b>
+        <div class="muted ellipsis" style="font-size:13.5px">{{ claim.project_code }} · {{ claim.project_name }}</div>
+      </div>
+    </div>
+    <div class="meta">
+      <div><small>Brand</small><b>{{ claim.brand_code or '-' }}</b></div>
+      <div><small>Dept</small><b>{{ claim.dept_code or '-' }}</b></div>
+      <div><small>Diajukan</small><b>{{ claim.submitted_at|tgl }}</b></div>
+      <div><small>Rekening</small><b class="num">{{ claim.bank_name or '' }} {{ claim.bank_account or '-' }}</b></div>
+      {% if claim.atasan_at %}<div><small>Disetujui atasan</small><b>{{ claim.atasan_name or '-' }}</b></div>{% endif %}
+      {% if claim.kasir_name %}<div><small>Kasir</small><b>{{ claim.kasir_name }}</b></div>{% endif %}
+      {% if claim.sent_at %}<div><small>Terkirim</small><b>{{ claim.sent_at|tgl }}</b></div>{% endif %}
+    </div>
+    {% if claim.atasan_note %}<div class="flagline info"><span><b>Catatan atasan:</b> {{ claim.atasan_note }}</span></div>{% endif %}
+    <div class="totals">
+      <div class="stat"><small>Diajukan</small><b class="num" id="tTotal">{{ claim.total_amount|rupiah }}</b></div>
+      {% if mode == 'kasir' or claim.status in ('terkirim','siap_kirim','mengirim','gagal_kirim','ditolak') %}
+      <div class="stat"><small>Disetujui</small><b class="num t-green" id="tOk">{{ claim.approved_amount|rupiah }}</b></div>
+      {% endif %}
+    </div>
+    {% if mode == 'kasir' %}
+    <div><div class="row between" style="font-size:13px;margin-bottom:6px"><span class="muted" id="progLbl"></span></div><div class="progress"><span id="progBar" style="width:0"></span></div></div>
+    {% endif %}
+  </div>
+
+  {% if mode == 'kasir' %}
+  <div class="toolbar">
+    <div class="tabs" id="filter">
+      <button class="on" data-f="all">Semua</button>
+      <button data-f="pending">Belum dicek <span class="n" id="nPending"></span></button>
+      <button data-f="issue">Bermasalah <span class="n" id="nIssue"></span></button>
+    </div>
+    <div class="spacer"></div>
+    <button class="btn btn-sm" id="confirmSafe">Konfirmasi yang aman</button>
+  </div>
+  {% endif %}
+  <div id="list"></div>
+</div>
+
+{% if mode == 'atasan' and claim.status == 'menunggu_atasan' %}
+<div class="bottom-bar"><div class="in">
+  <div class="sum"><small>{{ claim.receipt_count }} struk</small><b class="num">{{ claim.total_amount|rupiah }}</b></div>
+  <button class="btn" id="aReturn">Revisi</button>
+  <button class="btn btn-primary" id="aApprove" style="min-width:120px">Setujui</button>
+</div></div>
+{% elif mode == 'kasir' %}
+<div class="bottom-bar" id="kBar"><div class="in">
+  <div class="sum"><small id="kLbl"></small><b class="num" id="kAmt"></b></div>
+  <button class="btn btn-primary" id="kSend" style="min-width:150px">Kirim ke DingTalk</button>
+</div></div>
+{% endif %}
+<script type="application/json" id="data">{{ {'mode': mode, 'claim': claim, 'receipts': receipts, 'categories': categories}|tojson }}</script>
+{% endblock %}
+{% block scripts %}<script src="{{ url_for('static', filename='js/review.js') }}?v={{ v }}"></script>{% endblock %}

@@ -1,36 +1,68 @@
-<!DOCTYPE html>
+{% from "_icons.html" import icon %}<!DOCTYPE html>
 <html lang="id">
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<meta name="theme-color" content="#0f172a">
-<title>PV Sales</title>
-<style>
-:root{--bg:#f6f7f9;--card:#fff;--text:#0f172a;--muted:#64748b;--line:#e5e7eb;--accent:#2563eb;--radius:16px}
-*{box-sizing:border-box;margin:0;padding:0}
-body{font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Inter,Roboto,sans-serif;background:var(--bg);color:var(--text);min-height:100dvh;-webkit-font-smoothing:antialiased}
-.wrap{max-width:480px;margin:0 auto;padding:28px 20px calc(28px + env(safe-area-inset-bottom))}
-header{display:flex;align-items:center;gap:12px;margin-bottom:28px}
-.logo{width:40px;height:40px;border-radius:12px;background:var(--text);color:#fff;display:grid;place-items:center;font-weight:700;font-size:15px}
-h1{font-size:20px;font-weight:650;letter-spacing:-.01em}
-.grid{display:grid;gap:12px}
-.tile{display:flex;align-items:center;gap:16px;padding:18px;background:var(--card);border:1px solid var(--line);border-radius:var(--radius);text-decoration:none;color:inherit;transition:transform .12s,box-shadow .12s,border-color .12s}
-.tile:hover{border-color:#cbd5e1;box-shadow:0 4px 16px rgba(15,23,42,.06)}
-.tile:active{transform:scale(.98)}
-.ic{width:44px;height:44px;border-radius:12px;background:#eff4ff;color:var(--accent);display:grid;place-items:center;flex-shrink:0}
-.ic svg{width:22px;height:22px}
-.tile span{font-size:16px;font-weight:600;flex:1}
-.chev{color:#cbd5e1;width:18px;height:18px}
-.back{display:inline-flex;align-items:center;gap:6px;color:var(--muted);text-decoration:none;font-size:14px;margin-bottom:24px}
-.back svg{width:16px;height:16px}
-.empty{background:var(--card);border:1px solid var(--line);border-radius:var(--radius);padding:40px 24px;text-align:center}
-.empty h2{font-size:18px;font-weight:650;margin-bottom:6px}
-.empty p{color:var(--muted);font-size:14px}
-</style>
+<meta name="theme-color" content="#ffffff" media="(prefers-color-scheme: light)">
+<meta name="theme-color" content="#000000" media="(prefers-color-scheme: dark)">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="csrf" content="{{ csrf }}">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 32 32%22%3E%3Cdefs%3E%3ClinearGradient id=%22g%22 x1=%220%22 y1=%220%22 x2=%221%22 y2=%221%22%3E%3Cstop offset=%220%22 stop-color=%22%23ff8a3d%22/%3E%3Cstop offset=%22.5%22 stop-color=%22%23ff3b5c%22/%3E%3Cstop offset=%221%22 stop-color=%22%238b5cf6%22/%3E%3C/linearGradient%3E%3C/defs%3E%3Crect width=%2232%22 height=%2232%22 rx=%229%22 fill=%22url(%23g)%22/%3E%3C/svg%3E">
+<title>{% block title %}PV Sales{% endblock %}</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="{{ url_for('static', filename='css/app.css') }}?v={{ v }}">
 </head>
-<body>
-<main class="wrap">
-{% block content %}{% endblock %}
-</main>
+<body class="{% block body_class %}{% endblock %}">
+{% set ep = request.endpoint or '' %}
+<div class="shell">
+  <aside class="side">
+    <a class="brand" href="/"><div class="logo">PV</div><b>PV Sales</b></a>
+    <nav class="nav">
+      <a href="{{ url_for('sales.home') }}" class="{{ 'on' if ep.startswith('sales.') }}">{{ icon('home') }}Klaim saya</a>
+      {% if has_role('atasan') %}
+      <a href="{{ url_for('atasan.index') }}" class="{{ 'on' if ep.startswith('atasan.') }}">{{ icon('check-circle') }}Persetujuan</a>
+      {% endif %}
+      {% if has_role('kasir') %}
+      <a href="{{ url_for('kasir.index') }}" class="{{ 'on' if ep in ('kasir.index','kasir.detail') }}">{{ icon('inbox') }}Kasir</a>
+      <a href="{{ url_for('kasir.search_page') }}" class="{{ 'on' if ep == 'kasir.search_page' }}">{{ icon('search') }}Cari struk</a>
+      {% endif %}
+      {% if has_role('admin') %}
+      <a href="{{ url_for('admin.users_page') }}" class="{{ 'on' if ep == 'admin.users_page' }}">{{ icon('users') }}Pengguna</a>
+      <a href="{{ url_for('admin.master_page') }}" class="{{ 'on' if ep == 'admin.master_page' }}">{{ icon('db') }}Master data</a>
+      {% endif %}
+    </nav>
+    <a class="btn btn-grad new" href="{{ url_for('sales.new_claim') }}">{{ icon('plus') }}Klaim baru</a>
+    <a class="me" href="{{ url_for('auth.account') }}">
+      <div class="avatar">{{ me.name|initials }}</div>
+      <div class="ellipsis"><b style="font-size:14px">{{ me.name }}</b><br><small class="faint">{{ role_label[me.role] }}</small></div>
+    </a>
+  </aside>
+  <main class="main">
+    {% block content %}{% endblock %}
+  </main>
+</div>
+<nav class="tabbar">
+  {% if has_role('kasir') and me.role != 'sales' %}
+  <a class="tab {{ 'on' if ep in ('kasir.index','kasir.detail') }}" href="{{ url_for('kasir.index') }}">{{ icon('inbox') }}Kasir</a>
+  <a class="tab {{ 'on' if ep == 'kasir.search_page' }}" href="{{ url_for('kasir.search_page') }}">{{ icon('search') }}Cari</a>
+  {% else %}
+  <a class="tab {{ 'on' if ep.startswith('sales.') }}" href="{{ url_for('sales.home') }}">{{ icon('home') }}Beranda</a>
+  {% if has_role('atasan') %}
+  <a class="tab {{ 'on' if ep.startswith('atasan.') }}" href="{{ url_for('atasan.index') }}">{{ icon('check-circle') }}Setujui</a>
+  {% endif %}
+  {% endif %}
+  <a class="tab-plus" href="{{ url_for('sales.new_claim') }}" aria-label="Klaim baru">{{ icon('plus') }}</a>
+  {% if has_role('admin') %}
+  <a class="tab {{ 'on' if ep.startswith('admin.') }}" href="{{ url_for('admin.users_page') }}">{{ icon('users') }}Admin</a>
+  {% elif has_role('kasir') %}
+  <a class="tab {{ 'on' if ep.startswith('sales.') }}" href="{{ url_for('sales.home') }}">{{ icon('home') }}Klaim</a>
+  {% endif %}
+  <a class="tab {{ 'on' if ep.startswith('auth.') }}" href="{{ url_for('auth.account') }}">{{ icon('user') }}Akun</a>
+</nav>
+<div class="toast-wrap" id="toasts"></div>
+<script src="{{ url_for('static', filename='js/app.js') }}?v={{ v }}"></script>
+{% block scripts %}{% endblock %}
 </body>
 </html>

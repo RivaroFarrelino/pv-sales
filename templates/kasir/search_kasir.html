@@ -1,0 +1,66 @@
+{% extends "base.html" %}
+{% from "_icons.html" import icon %}
+{% block title %}Cari struk · PV Sales{% endblock %}
+{% block content %}
+<header class="topbar wide"><div class="topbar-in"><h1>Cari struk</h1></div></header>
+<div class="page wide">
+  <div class="toolbar" style="margin-top:0">
+    <div class="search" style="flex-basis:100%">
+      {{ icon('search') }}
+      <input class="input" id="q" placeholder="Judul, merchant, no. struk, nominal, no. klaim" autocomplete="off" autofocus>
+    </div>
+    <input class="input" type="date" id="from" style="width:auto;height:40px;border-radius:999px">
+    <input class="input" type="date" id="to" style="width:auto;height:40px;border-radius:999px">
+    <select class="select" id="cat" style="width:auto;height:40px;border-radius:999px">
+      <option value="">Semua kategori</option>
+      {% for k, v in categories.items() %}<option value="{{ k }}">{{ v }}</option>{% endfor %}
+    </select>
+    <select class="select" id="st" style="width:auto;height:40px;border-radius:999px">
+      <option value="">Semua status</option>
+      <option value="pending">Belum dicek</option>
+      <option value="confirmed">Dikonfirmasi</option>
+      <option value="rejected">Ditolak</option>
+    </select>
+  </div>
+  <div id="res" style="margin-top:12px"></div>
+  <button class="btn btn-block hidden" id="more" style="margin-top:12px">Muat lagi</button>
+</div>
+{% endblock %}
+{% block scripts %}
+<script>
+(() => {
+  const { $, esc, api, rp, fdate, debounce, lightbox, toast } = PV;
+  let page = 1, items = [], seq = 0;
+  const KS = { pending: ['muted', 'Belum dicek'], confirmed: ['green', 'Dikonfirmasi'], rejected: ['red', 'Ditolak'] };
+  const params = () => new URLSearchParams({ q: $('#q').value.trim(), from: $('#from').value, to: $('#to').value, cat: $('#cat').value, status: $('#st').value, page });
+  function draw(more) {
+    if (!items.length) { $('#res').innerHTML = `<div class="empty"><h3>Tidak ada hasil</h3><p>Coba kata kunci atau tanggal lain.</p></div>`; $('#more').classList.add('hidden'); return; }
+    $('#res').innerHTML = `<div class="table-wrap"><table class="table"><thead><tr><th></th><th>Struk</th><th>Tanggal</th><th>No. struk</th><th>Klaim</th><th>Status</th><th class="r">Nominal</th></tr></thead><tbody>${items.map((r) => {
+      const [tone, lbl] = KS[r.kasir_status] || KS.pending;
+      return `<tr class="click" data-href="/kasir/${r.claim_id}#r-${r.id}"><td style="width:56px"><img src="${esc(r.thumb)}" data-full="${esc(r.full)}" loading="lazy" style="width:44px;height:44px;border-radius:10px;object-fit:cover;cursor:zoom-in"></td><td><b>${esc(r.title || '-')}</b><div class="faint" style="font-size:12.5px">${esc(r.category_label || '')}${r.merchant ? ' · ' + esc(r.merchant) : ''}</div></td><td class="nowrap">${esc(fdate(r.trx_datetime) || '-')}</td><td>${esc(r.receipt_no || '-')}</td><td class="nowrap">${esc(r.claim_no || '-')}<div class="faint" style="font-size:12.5px">${esc(r.sales_name)}</div></td><td class="nowrap"><span class="status"><span class="dot ${tone}"></span>${lbl}</span></td><td class="r num nowrap"><b>${rp(r.amount)}</b></td></tr>`;
+    }).join('')}</tbody></table></div>`;
+    $('#more').classList.toggle('hidden', !more);
+  }
+  async function load(reset) {
+    if (reset) { page = 1; items = []; }
+    const my = ++seq;
+    try {
+      const res = await api('GET', '/api/kasir/receipts/search?' + params());
+      if (my !== seq) return;
+      items = items.concat(res.items);
+      draw(res.more);
+    } catch (e) { toast(e.message, 'err'); }
+  }
+  const run = debounce(() => load(true), 250);
+  ['q', 'from', 'to', 'cat', 'st'].forEach((id) => $('#' + id).addEventListener(id === 'q' ? 'input' : 'change', run));
+  $('#more').addEventListener('click', () => { page++; load(false); });
+  $('#res').addEventListener('click', (e) => {
+    const img = e.target.closest('img[data-full]');
+    if (img) { e.stopPropagation(); return lightbox(img.dataset.full); }
+    const tr = e.target.closest('tr[data-href]');
+    if (tr) location.href = tr.dataset.href;
+  });
+  load(true);
+})();
+</script>
+{% endblock %}

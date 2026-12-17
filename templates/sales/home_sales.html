@@ -1,0 +1,63 @@
+{% extends "base.html" %}
+{% from "_icons.html" import icon %}
+{% block content %}
+<div class="page">
+  <div class="hello">
+    <div class="muted" style="font-weight:600">Hai, {{ me.name.split(' ')[0] }}</div>
+    <h2>Klaim saya</h2>
+  </div>
+  <div class="stats">
+    <div class="stat hl"><small>Diproses</small><b class="num">{{ stats.proses|rupiah }}</b></div>
+    <div class="stat"><small>Cair bulan ini</small><b class="num">{{ stats.selesai_bulan|rupiah }}</b></div>
+  </div>
+  {% if stats.revisi %}
+  <div class="alert warn" style="margin-top:12px">{{ stats.revisi|int }} klaim perlu revisi</div>
+  {% endif %}
+
+  {% if items %}
+  <div class="feed" id="feed" style="margin-top:18px">
+    {% for c in items %}
+    <a class="post fade-in" href="{{ url_for('sales.edit_claim', cid=c.id) if c.editable else url_for('sales.view_claim', cid=c.id) }}">
+      <div class="post-head">
+        <div class="avatar">{{ (c.brand_code or 'PV')[:3] }}</div>
+        <div class="t">
+          <b>{{ c.project_name or c.project_code or 'Klaim baru' }}</b>
+          <small>{{ c.claim_no or 'Draft' }} · {{ (c.submitted_at or c.created_at)|tgl(False) }}</small>
+        </div>
+        <span class="status"><span class="dot {{ c.tone }}"></span>{{ c.status_label }}</span>
+      </div>
+      {% if c.thumbs %}
+      <div class="strip">
+        {% for rid in c.thumbs[:4] %}
+        <div class="ph"><img src="/f/{{ rid }}?t=1" loading="lazy" alt="">{% if loop.last and c.thumbs|length > 4 %}<div class="more">+{{ c.thumbs|length - 4 }}</div>{% endif %}</div>
+        {% endfor %}
+      </div>
+      {% endif %}
+      <div class="post-foot">
+        <span class="muted">{{ c.receipt_count }} struk</span>
+        <span class="amt num">{{ (c.approved_amount if c.status == 'terkirim' else c.total_amount)|rupiah }}</span>
+      </div>
+      {% if c.status == 'revisi' and c.atasan_note %}<div class="flagline warn" style="margin-top:10px">{{ c.atasan_note }}</div>{% endif %}
+    </a>
+    {% endfor %}
+  </div>
+  {% if more %}<button class="btn btn-block" id="more" style="margin-top:14px" data-before="{{ items[-1].id }}">Muat lagi</button>{% endif %}
+  {% else %}
+  <div class="empty">
+    <div class="ill">{{ icon('receipt') }}</div>
+    <h3>Belum ada klaim</h3>
+    <p>Foto struk perjalananmu, sisanya biar sistem yang baca.</p>
+    <a class="btn btn-grad" href="{{ url_for('sales.new_claim') }}" style="margin-top:18px">{{ icon('camera') }}Mulai klaim</a>
+  </div>
+  {% endif %}
+</div>
+{% endblock %}
+{% block scripts %}
+<script>
+const more = document.getElementById('more');
+more && more.addEventListener('click', async () => {
+  more.classList.add('loading');
+  location.href = '/?before=' + more.dataset.before;
+});
+</script>
+{% endblock %}

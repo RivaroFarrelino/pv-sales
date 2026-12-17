@@ -1,0 +1,39 @@
+{% extends "base.html" %}
+{% from "_icons.html" import icon %}
+{% block title %}Master data · PV Sales{% endblock %}
+{% block content %}
+<header class="topbar wide"><div class="topbar-in"><h1>Master data</h1></div></header>
+<div class="page wide">
+  {% if not sync_ready %}<div class="alert warn" style="margin-bottom:14px">SYNC_TOKEN belum diisi, sinkron dari n8n belum aktif.</div>{% endif %}
+  <div class="stats" style="grid-template-columns:repeat(auto-fit,minmax(180px,1fr));margin-top:0">
+    {% for k, label in [('brands','Brand'),('projects','Project'),('depts','Dept'),('rekening','Rekening')] %}
+    {% set s = stats[k] %}
+    <div class="stat"><small>{{ label }}</small><b class="num">{{ (s.active or 0)|int }}</b><small class="faint">{{ ('Sinkron ' ~ (s.last|tgl)) if s.last else 'Belum sinkron' }}</small></div>
+    {% endfor %}
+  </div>
+  <div class="toolbar">
+    <div class="tabs" id="ent">
+      <button class="on" data-e="projects">Project</button>
+      <button data-e="brands">Brand</button>
+      <button data-e="depts">Dept</button>
+    </div>
+    <div class="search">{{ icon('search') }}<input class="input" id="q" placeholder="Cari kode atau nama" autocomplete="off"></div>
+  </div>
+  <div id="res"></div>
+</div>
+{% endblock %}
+{% block scripts %}
+<script>
+(() => {
+  const { $, $$, esc, api, debounce, fdate } = PV;
+  let ent = 'projects';
+  async function load() {
+    const { items } = await api('GET', `/api/admin/master/${ent}?q=${encodeURIComponent($('#q').value.trim())}`);
+    $('#res').innerHTML = items.length ? `<div class="table-wrap"><table class="table"><thead><tr><th>Kode</th><th>Nama</th><th>Sinkron</th></tr></thead><tbody>${items.map((x) => `<tr style="${x.active ? '' : 'opacity:.45'}"><td><b>${esc(x.code)}</b></td><td>${esc(x.name)}</td><td class="faint nowrap">${esc(fdate(x.synced_at) || '-')}</td></tr>`).join('')}</tbody></table></div>` : '<div class="empty"><h3>Kosong</h3><p>Jalankan workflow sinkron di n8n.</p></div>';
+  }
+  $$('#ent [data-e]').forEach((b) => b.addEventListener('click', () => { ent = b.dataset.e; $$('#ent [data-e]').forEach((x) => x.classList.toggle('on', x === b)); load(); }));
+  $('#q').addEventListener('input', debounce(load, 200));
+  load();
+})();
+</script>
+{% endblock %}

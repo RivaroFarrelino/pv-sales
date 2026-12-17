@@ -1,0 +1,76 @@
+{% extends "base.html" %}
+{% from "_icons.html" import icon %}
+{% block title %}{{ claim.claim_no or 'Klaim baru' }} · PV Sales{% endblock %}
+{% block body_class %}has-bottom{% endblock %}
+{% block content %}
+<header class="topbar wide"><div class="topbar-in">
+  <a class="icon-btn" href="{{ url_for('sales.home') }}" aria-label="Kembali">{{ icon('back') }}</a>
+  <h1>{{ claim.claim_no or 'Klaim baru' }}</h1>
+  {% if claim.status == 'draft' %}<button class="icon-btn" id="delDraft" aria-label="Hapus draft">{{ icon('trash') }}</button>{% endif %}
+</div></header>
+<div class="page wide">
+  {% if claim.status == 'revisi' and claim.atasan_note %}
+  <div class="flagline warn" style="margin-bottom:14px"><span><b>Revisi dari {{ claim.atasan_name or 'atasan' }}:</b> {{ claim.atasan_note }}</span></div>
+  {% endif %}
+  <div class="editor">
+    <div class="form-col">
+      <div class="card card-pad stack" id="form">
+        <div class="grid2">
+          <div class="field">
+            <label for="brand">Brand</label>
+            {% if brands %}
+            <select class="select" id="brand" data-f="brand_code">
+              <option value="">Pilih</option>
+              {% for b in brands %}<option value="{{ b.code }}" {{ 'selected' if b.code == claim.brand_code }}>{{ b.code }}</option>{% endfor %}
+            </select>
+            {% else %}
+            <input class="input" id="brand" data-f="brand_code" value="{{ claim.brand_code or '' }}" autocapitalize="characters">
+            {% endif %}
+          </div>
+          <div class="field">
+            <label for="dept">Dept</label>
+            {% if depts %}
+            <select class="select" id="dept" data-f="dept_code">
+              <option value="">Pilih</option>
+              {% for x in depts %}<option value="{{ x.code }}" {{ 'selected' if x.code == claim.dept_code }}>{{ x.code }}{{ ' · ' ~ x.name if x.name and x.name != x.code }}</option>{% endfor %}
+            </select>
+            {% else %}
+            <input class="input" id="dept" data-f="dept_code" value="{{ claim.dept_code or '' }}" autocapitalize="characters">
+            {% endif %}
+          </div>
+        </div>
+        <div class="field combo">
+          <label for="pcode">Project</label>
+          <input class="input" id="pcode" data-f="project_code" value="{{ claim.project_code or '' }}" placeholder="{{ 'Cari kode atau nama' if has_projects else 'Kode project' }}" autocomplete="off" autocapitalize="characters" spellcheck="false">
+          <div class="combo-list hidden" id="plist"></div>
+        </div>
+        <div class="field">
+          <label for="pname">Nama project</label>
+          <input class="input" id="pname" data-f="project_name" value="{{ claim.project_name or '' }}">
+        </div>
+        {% if rekening %}
+        <div class="rek"><div class="bank">{{ (rekening.bank_name or 'BANK')[:4]|upper }}</div><div class="ellipsis"><b class="num">{{ rekening.bank_account }}</b><small>{{ rekening.bank_holder }}</small></div></div>
+        {% else %}
+        <div class="rek missing"><div><b>Rekening belum terdaftar</b><small>Hubungi admin</small></div></div>
+        {% endif %}
+      </div>
+    </div>
+    <div>
+      <div class="section-title" style="margin-top:4px">Struk <span id="count" class="num"></span></div>
+      <div class="tiles" id="tiles">
+        <label class="add-tile" id="addTile" for="file">
+          <div class="plus">{{ icon('camera') }}</div>
+          <span>Foto struk</span>
+        </label>
+      </div>
+      <input type="file" id="file" accept="image/*" multiple class="hidden">
+    </div>
+  </div>
+</div>
+<div class="bottom-bar"><div class="in">
+  <div class="sum"><small id="sumLabel">Total</small><b class="num" id="total">Rp 0</b></div>
+  <button class="btn btn-primary" id="submit" style="min-width:140px;height:48px">Kirim</button>
+</div></div>
+<script type="application/json" id="data">{{ {'claim': claim, 'receipts': receipts, 'has_projects': has_projects, 'max': max_receipts, 'categories': categories}|tojson }}</script>
+{% endblock %}
+{% block scripts %}<script src="{{ url_for('static', filename='js/edit.js') }}?v={{ v }}"></script>{% endblock %}

@@ -1,0 +1,85 @@
+{% extends "base.html" %}
+{% from "_icons.html" import icon %}
+{% block title %}Pengguna · PV Sales{% endblock %}
+{% block content %}
+<header class="topbar wide"><div class="topbar-in">
+  <h1>Pengguna</h1>
+  <button class="btn btn-primary btn-sm" id="add">{{ icon('plus') }}Tambah</button>
+</div></header>
+<div class="page wide">
+  <div class="toolbar" style="margin-top:0">
+    <div class="search">{{ icon('search') }}<input class="input" id="q" placeholder="Cari nama, username, kode sales" autocomplete="off"></div>
+    <div class="tabs" id="roleTabs">
+      <button class="on" data-r="">Semua</button>
+      {% for k, v in roles.items() %}<button data-r="{{ k }}">{{ v }}</button>{% endfor %}
+    </div>
+  </div>
+  <div class="clist" id="list"></div>
+</div>
+<script type="application/json" id="data">{{ {'users': users, 'brands': brands, 'depts': depts, 'roles': roles}|tojson }}</script>
+{% endblock %}
+{% block scripts %}
+<script>
+(() => {
+  const { $, $$, esc, api, toast, sheet, debounce, readJSON } = PV;
+  const D = readJSON('data');
+  let users = D.users, role = '';
+  const opt = (list, val, empty = 'Tidak ada') => `<option value="">${empty}</option>` + list.map((x) => `<option value="${esc(x.code ?? x.id)}" ${String(x.code ?? x.id) === String(val ?? '') ? 'selected' : ''}>${esc(x.label ?? x.code)}</option>`).join('');
+  function draw() {
+    const q = $('#q').value.trim().toLowerCase();
+    const list = users.filter((u) => (!role || u.role === role) && (!q || [u.name, u.username, u.sales_code].some((v) => (v || '').toLowerCase().includes(q))));
+    $('#list').innerHTML = list.map((u) => {
+      const bank = u.bank_account || u.sync_bank_account;
+      return `<div class="crow" data-id="${u.id}" style="cursor:pointer;${u.active ? '' : 'opacity:.5'}"><div class="avatar">${esc((u.name || '?').split(' ').map((p) => p[0]).slice(0, 2).join('').toUpperCase())}</div><div class="mid"><b>${esc(u.name)}</b><small>@${esc(u.username)} · ${esc(D.roles[u.role])}${u.atasan_name ? ' · atasan ' + esc(u.atasan_name) : ''}</small>${bank ? '' : '<small class="t-red" style="font-weight:650">Rekening kosong</small>'}</div><div class="end"><small class="faint">${esc(u.sales_code || '')}</small></div></div>`;
+    }).join('') || '<div class="empty"><h3>Tidak ada pengguna</h3></div>';
+  }
+  function showPin(name, pin) {
+    sheet({ title: `PIN sementara ${name}`, body: `<div class="pinbox">${esc(pin)}</div><p class="muted" style="margin-top:12px;text-align:center">Berikan ke pengguna. PIN ini hanya tampil sekali dan wajib diganti saat masuk pertama.</p>`, foot: '<button class="btn btn-primary" data-close>Selesai</button>' });
+  }
+  function form(u) {
+    const isNew = !u;
+    u = u || { role: 'sales', active: 1 };
+    const atasans = users.filter((x) => ['atasan', 'admin'].includes(x.role) && x.id !== u.id && x.active).map((x) => ({ id: x.id, label: x.name }));
+    const synced = u.sync_bank_account ? `<div class="flagline info"><span>Dari BC: ${esc(u.sync_bank_name || '')} ${esc(u.sync_bank_account)} · ${esc(u.sync_bank_holder || '')}</span></div>` : '';
+    const s = sheet({
+      title: isNew ? 'Tambah pengguna' : u.name,
+      body: `<div class="stack">
+        <div class="grid2"><div class="field"><label>Nama</label><input class="input" data-k="name" value="${esc(u.name || '')}"></div>
+        <div class="field"><label>Username</label><input class="input" data-k="username" value="${esc(u.username || '')}" autocapitalize="none"></div></div>
+        <div class="grid2"><div class="field"><label>Role</label><select class="select" data-k="role">${Object.entries(D.roles).map(([k, v]) => `<option value="${k}" ${k === u.role ? 'selected' : ''}>${v}</option>`).join('')}</select></div>
+        <div class="field"><label>Atasan</label><select class="select" data-k="atasan_id">${opt(atasans, u.atasan_id, 'Langsung ke kasir')}</select></div></div>
+        <div class="grid2"><div class="field"><label>Kode sales</label><input class="input" data-k="sales_code" value="${esc(u.sales_code || '')}" autocapitalize="characters"></div>
+        <div class="field"><label>Brand default</label><select class="select" data-k="default_brand">${opt(D.brands, u.default_brand, '-')}</select></div></div>
+        <div class="field"><label>Dept default</label><select class="select" data-k="default_dept">${opt(D.depts, u.default_dept, '-')}</select></div>
+        ${synced}
+        <div class="grid2"><div class="field"><label>Bank</label><input class="input" data-k="bank_name" value="${esc(u.bank_name || '')}" placeholder="${esc(u.sync_bank_name || 'BCA')}"></div>
+        <div class="field"><label>No. rekening</label><input class="input num" data-k="bank_account" inputmode="numeric" value="${esc(u.bank_account || '')}" placeholder="${esc(u.sync_bank_account || '')}"></div></div>
+        <div class="field"><label>Atas nama</label><input class="input" data-k="bank_holder" value="${esc(u.bank_holder || '')}" placeholder="${esc(u.sync_bank_holder || '')}"></div>
+        ${isNew ? '' : `<label class="row" style="gap:10px;font-weight:600"><input type="checkbox" data-k="active" ${u.active ? 'checked' : ''} style="width:20px;height:20px">Aktif</label>`}
+      </div>`,
+      foot: `${isNew ? '' : '<button class="btn" data-reset>Reset PIN</button>'}<button class="btn btn-primary" data-save>Simpan</button>`,
+    });
+    $('[data-save]', s.el).addEventListener('click', async (ev) => {
+      const btn = ev.currentTarget;
+      const body = {};
+      $$('[data-k]', s.el).forEach((el) => { body[el.dataset.k] = el.type === 'checkbox' ? el.checked : el.value; });
+      btn.classList.add('loading');
+      try {
+        const res = isNew ? await api('POST', '/api/admin/users', body) : await api('PATCH', `/api/admin/users/${u.id}`, body);
+        users = res.users; draw(); s.close();
+        if (res.pin) showPin(body.name, res.pin); else toast('Tersimpan', 'ok');
+      } catch (e) { toast(e.message, 'err'); btn.classList.remove('loading'); }
+    });
+    const rs = $('[data-reset]', s.el);
+    rs && rs.addEventListener('click', async () => {
+      try { const res = await api('POST', `/api/admin/users/${u.id}/reset-pin`); s.close(); showPin(u.name, res.pin); } catch (e) { toast(e.message, 'err'); }
+    });
+  }
+  $('#add').addEventListener('click', () => form(null));
+  $('#list').addEventListener('click', (e) => { const r = e.target.closest('[data-id]'); if (r) form(users.find((u) => u.id === +r.dataset.id)); });
+  $('#q').addEventListener('input', debounce(draw, 120));
+  $$('#roleTabs [data-r]').forEach((b) => b.addEventListener('click', () => { role = b.dataset.r; $$('#roleTabs [data-r]').forEach((x) => x.classList.toggle('on', x === b)); draw(); }));
+  draw();
+})();
+</script>
+{% endblock %}

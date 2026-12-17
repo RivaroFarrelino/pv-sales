@@ -1,0 +1,30 @@
+{% extends "base.html" %}
+{% from "_icons.html" import icon %}
+{% block title %}Akun · PV Sales{% endblock %}
+{% block content %}
+<header class="topbar"><div class="topbar-in"><h1>Akun</h1></div></header>
+<div class="page">
+  <div class="row" style="gap:14px;padding:8px 2px 18px">
+    <div class="avatar ring" style="width:64px;height:64px;font-size:20px"><span>{{ me.name|initials }}</span></div>
+    <div style="min-width:0">
+      <b style="font-size:20px;font-weight:800;letter-spacing:-.02em">{{ me.name }}</b>
+      <div class="muted">@{{ me.username }} · {{ role_label[me.role] }}</div>
+    </div>
+  </div>
+  <div class="card card-pad stack">
+    {% if rek %}
+    <div class="rek"><div class="bank">{{ (rek.bank_name or 'BANK')[:4]|upper }}</div><div><b class="num">{{ rek.bank_account }}</b><small>{{ rek.bank_holder }} · {{ rek.bank_name }}</small></div></div>
+    {% else %}
+    <div class="rek missing"><div><b>Rekening belum terdaftar</b><small>Hubungi admin</small></div></div>
+    {% endif %}
+    <div class="list-plain">
+      {% if atasan %}<div class="li"><span class="muted spacer">Atasan</span><b>{{ atasan.name }}</b></div>{% endif %}
+      {% if me.sales_code %}<div class="li"><span class="muted spacer">Kode sales</span><b>{{ me.sales_code }}</b></div>{% endif %}
+    </div>
+  </div>
+  <div class="stack" style="margin-top:16px">
+    <a class="btn btn-block" href="{{ url_for('auth.change_pin') }}">{{ icon('lock') }}Ganti PIN</a>
+    <a class="btn btn-block btn-danger" href="{{ url_for('auth.logout') }}">{{ icon('logout') }}Keluar</a>
+  </div>
+</div>
+{% endblock %}

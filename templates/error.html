@@ -1,0 +1,12 @@
+{% extends "base.html" if me else "error_bare.html" %}
+{% from "_icons.html" import icon %}
+{% block content %}
+<div class="page">
+  <div class="empty">
+    <div class="ill">{{ icon('receipt') }}</div>
+    <h3>{{ title }}</h3>
+    <p>{{ msg }}</p>
+    <a class="btn btn-primary" href="/" style="margin-top:18px">Ke beranda</a>
+  </div>
+</div>
+{% endblock %}

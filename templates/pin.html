@@ -1,0 +1,40 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Ganti PIN · PV Sales</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;600;700;800&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="{{ url_for('static', filename='css/app.css') }}?v={{ v }}">
+</head>
+<body>
+<div class="auth">
+  <form class="auth-card stack" method="post">
+    <div>
+      <div class="logo">PV</div>
+      <h1>{{ 'Buat PIN baru' if first else 'Ganti PIN' }}</h1>
+    </div>
+    {% if error %}<div class="alert err">{{ error }}</div>{% endif %}
+    <input type="hidden" name="csrf" value="{{ csrf }}">
+    {% if not first %}
+    <div class="field">
+      <label for="o">PIN lama</label>
+      <input class="input" id="o" name="old" type="password" inputmode="numeric" autocomplete="current-password" required autofocus>
+    </div>
+    {% endif %}
+    <div class="field">
+      <label for="n">PIN baru</label>
+      <input class="input" id="n" name="new" type="password" inputmode="numeric" autocomplete="new-password" minlength="6" required {{ 'autofocus' if first }}>
+    </div>
+    <div class="field">
+      <label for="r">Ulangi PIN baru</label>
+      <input class="input" id="r" name="rep" type="password" inputmode="numeric" autocomplete="new-password" minlength="6" required>
+    </div>
+    <button class="btn btn-primary btn-block" type="submit" style="height:50px;margin-top:6px">Simpan</button>
+    {% if not first %}<a class="btn btn-ghost btn-block" href="{{ url_for('auth.account') }}">Batal</a>{% endif %}
+  </form>
+</div>
+</body>
+</html>

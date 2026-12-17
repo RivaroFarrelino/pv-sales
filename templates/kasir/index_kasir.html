@@ -1,0 +1,53 @@
+{% extends "base.html" %}
+{% from "_icons.html" import icon %}
+{% block title %}Kasir · PV Sales{% endblock %}
+{% block content %}
+<header class="topbar wide"><div class="topbar-in"><h1>Kasir</h1></div></header>
+<div class="page wide">
+  <div class="toolbar" style="margin-top:0">
+    <div class="tabs">
+      <a href="?tab=cek" class="{{ 'on' if tab == 'cek' }}">Perlu dicek {% if counts.cek %}<span class="n">{{ counts.cek|int }}</span>{% endif %}</a>
+      <a href="?tab=kirim" class="{{ 'on' if tab == 'kirim' }}">Siap kirim {% if counts.kirim %}<span class="n">{{ counts.kirim|int }}</span>{% endif %}</a>
+      <a href="?tab=selesai" class="{{ 'on' if tab == 'selesai' }}">Selesai</a>
+    </div>
+    <form class="search" method="get">
+      {{ icon('search') }}
+      <input type="hidden" name="tab" value="{{ tab }}">
+      <input class="input" name="q" value="{{ q }}" placeholder="No. klaim, sales, project" autocomplete="off">
+    </form>
+  </div>
+  {% if items %}
+  <div class="clist">
+    {% for c in items %}
+    {% set p = c.progress %}
+    <a class="crow fade-in" href="{{ url_for('kasir.detail', cid=c.id) }}">
+      <div class="avatar">{{ c.sales_name|initials }}</div>
+      <div class="mid">
+        <b>{{ c.sales_name }} <span class="faint" style="font-weight:600">· {{ c.claim_no }}</span></b>
+        <small>{{ c.brand_code }} · {{ c.project_code }} {{ c.project_name or '' }}</small>
+        <small>
+          {% if tab == 'cek' %}{{ p.done }}/{{ p.n }} dicek{% if p.warn %} · <span class="t-amber" style="font-weight:650">{{ p.warn }} bermasalah</span>{% endif %}
+          {% elif c.status == 'gagal_kirim' %}<span class="t-red" style="font-weight:650">{{ c.send_error or 'Gagal kirim' }}</span>
+          {% else %}{{ c.status_label }} · {{ (c.sent_at or c.updated_at)|tgl(False) }}{% endif %}
+        </small>
+      </div>
+      <div class="end">
+        <b class="num">{{ (c.approved_amount if tab != 'cek' else c.total_amount)|rupiah }}</b>
+        <small class="faint">{{ c.submitted_at|tgl(False) }}</small>
+      </div>
+    </a>
+    {% endfor %}
+  </div>
+  <div class="row" style="justify-content:center;margin-top:16px;gap:8px">
+    {% if page > 1 %}<a class="btn btn-sm" href="?tab={{ tab }}&q={{ q|urlencode }}&page={{ page - 1 }}">Sebelumnya</a>{% endif %}
+    {% if more %}<a class="btn btn-sm" href="?tab={{ tab }}&q={{ q|urlencode }}&page={{ page + 1 }}">Berikutnya</a>{% endif %}
+  </div>
+  {% else %}
+  <div class="empty">
+    <div class="ill">{{ icon('inbox') }}</div>
+    <h3>{{ 'Tidak ditemukan' if q else 'Kosong' }}</h3>
+    <p>{{ 'Coba kata kunci lain.' if q else 'Belum ada klaim di sini.' }}</p>
+  </div>
+  {% endif %}
+</div>
+{% endblock %}
