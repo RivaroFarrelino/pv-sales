@@ -3,6 +3,9 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<link rel="icon" href="/favicon.ico" sizes="48x48">
+<link rel="icon" type="image/svg+xml" href="{{ url_for('static', filename='img/logo.svg') }}?v={{ v }}">
+<link rel="apple-touch-icon" href="{{ url_for('static', filename='img/apple-touch-icon.png') }}?v={{ v }}">
 <title>Ganti PIN · PV Sales</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -13,7 +16,7 @@
 <div class="auth">
   <form class="auth-card stack" method="post">
     <div>
-      <div class="logo">PV</div>
+      <img class="logo" src="{{ url_for('static', filename='img/logo.svg') }}?v={{ v }}" alt="PV">
       <h1>{{ 'Buat PIN baru' if first else 'Ganti PIN' }}</h1>
       <p class="sub">Minimal 6 karakter</p>
     </div>
