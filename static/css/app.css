@@ -55,7 +55,7 @@ svg{flex-shrink:0}
   .topbar-in{padding:0 20px 0 24px}
 }
 .brand{display:flex;align-items:center;gap:10px;padding:6px 8px 20px}
-.logo{width:30px;height:30px;border-radius:var(--r-sm);background:var(--ink);display:grid;place-items:center;color:#fff;font-weight:700;font-size:12px}
+.logo{width:30px;height:30px;display:block;flex-shrink:0}
 .brand b{font-size:15px;font-weight:600}
 .nav{display:flex;flex-direction:column;gap:2px}
 .nav a{display:flex;align-items:center;gap:10px;padding:8px 10px;border-radius:var(--r-sm);font-weight:500;color:var(--ink2);transition:background .15s,color .15s}
@@ -331,7 +331,7 @@ svg{flex-shrink:0}
 
 .auth{min-height:100dvh;display:grid;place-items:center;padding:24px;background:var(--bg)}
 .auth-card{width:100%;max-width:400px;background:var(--card);border:1px solid var(--line);border-radius:var(--r-xl);box-shadow:var(--shadow-lg);padding:28px}
-.auth-card .logo{width:40px;height:40px;border-radius:var(--r);font-size:14px;margin-bottom:16px}
+.auth-card .logo{width:44px;height:44px;margin-bottom:16px}
 .auth-card h1{font-size:18px;font-weight:600}
 .auth-card .sub{color:var(--ink2);font-size:13px;margin-top:2px}
 .alert{padding:10px 12px;border-radius:var(--r-sm);font-size:13px;font-weight:500;border:1px solid transparent}
