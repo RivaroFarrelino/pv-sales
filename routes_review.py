@@ -49,7 +49,7 @@ def index():
         o = claim_out(r)
         o["flags"] = flags.get(r["id"], {"block": 0, "warn": 0})
         items.append(o)
-    return render_template("atasan/index.html", items=items, tab=tab, waiting=counts["n"])
+    return render_template("atasan/index_atasan.html", items=items, tab=tab, waiting=counts["n"])
 
 
 @atasan_bp.route("/persetujuan/<int:cid>")
@@ -130,7 +130,7 @@ def index():
     counts = d.one(
         "SELECT SUM(status='menunggu_kasir') AS cek, SUM(status IN ('siap_kirim','gagal_kirim','mengirim')) AS kirim FROM claims"
     )
-    return render_template("kasir/index.html", items=items, tab=tab, q=q, page=page, more=more, counts=plain(counts))
+    return render_template("kasir/index_kasir.html", items=items, tab=tab, q=q, page=page, more=more, counts=plain(counts))
 
 
 @kasir_bp.route("/kasir/<int:cid>")
@@ -146,7 +146,7 @@ def detail(cid):
 @kasir_bp.route("/kasir/struk")
 @roles_required("kasir")
 def search_page():
-    return render_template("kasir/search.html", categories=CATEGORIES)
+    return render_template("kasir/search_kasir.html", categories=CATEGORIES)
 
 
 def _sync_status(d, cid, uid):

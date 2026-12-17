@@ -65,7 +65,7 @@ def home():
         items.append(o)
     if request.args.get("format") == "json":
         return jsonify(items=items, more=len(claims) == 20)
-    return render_template("sales/home.html", items=items, stats=plain(stats), more=len(claims) == 20)
+    return render_template("sales/home_sales.html", items=items, stats=plain(stats), more=len(claims) == 20)
 
 
 @bp.route("/klaim/baru")
@@ -100,7 +100,7 @@ def edit_claim(cid):
     requeue_stale(d, cid)
     brands, depts, has_projects = _masters(d)
     return render_template(
-        "sales/edit.html",
+        "sales/edit_sales.html",
         claim=claim_out(c),
         receipts=list_receipts(d, cid),
         brands=brands,
