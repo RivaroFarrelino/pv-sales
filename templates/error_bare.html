@@ -7,6 +7,7 @@
 <link rel="icon" type="image/svg+xml" href="{{ url_for('static', filename='img/logo.svg') }}?v={{ v }}">
 <link rel="apple-touch-icon" href="{{ url_for('static', filename='img/apple-touch-icon.png') }}?v={{ v }}">
 <title>PV Sales</title>
+<link rel="preload" href="{{ url_for('static', filename='fonts/Geist-Variable.woff2') }}" as="font" type="font/woff2" crossorigin>
 <link rel="stylesheet" href="{{ url_for('static', filename='css/app.css') }}?v={{ v }}">
 </head>
 <body>{% block content %}{% endblock %}</body>

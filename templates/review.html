@@ -27,7 +27,7 @@
       {% if claim.kasir_name %}<div><small>Kasir</small><b>{{ claim.kasir_name }}</b></div>{% endif %}
       {% if claim.sent_at %}<div><small>Terkirim</small><b>{{ claim.sent_at|tgl }}</b></div>{% endif %}
     </div>
-    {% if claim.atasan_note %}<div class="flagline info"><span><b>Catatan atasan:</b> {{ claim.atasan_note }}</span></div>{% endif %}
+    {% if claim.atasan_note %}<div class="flags"><div class="flagline info"><span><b>Catatan atasan:</b> {{ claim.atasan_note }}</span></div></div>{% endif %}
     <div class="totals">
       <div class="stat"><small>Diajukan</small><b class="num" id="tTotal">{{ claim.total_amount|rupiah }}</b></div>
       {% if mode == 'kasir' or claim.status in ('terkirim','siap_kirim','mengirim','gagal_kirim','ditolak') %}

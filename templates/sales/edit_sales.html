@@ -10,7 +10,7 @@
 </div></header>
 <div class="page wide">
   {% if claim.status == 'revisi' and claim.atasan_note %}
-  <div class="flagline warn" style="margin-bottom:14px"><span><b>Revisi dari {{ claim.atasan_name or 'atasan' }}:</b> {{ claim.atasan_note }}</span></div>
+  <div class="flags" style="margin-bottom:16px"><div class="flagline warn"><span><b>Revisi dari {{ claim.atasan_name or 'atasan' }}:</b> {{ claim.atasan_note }}</span></div></div>
   {% endif %}
   <div class="editor">
     <div class="form-col">

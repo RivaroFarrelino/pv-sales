@@ -30,7 +30,7 @@
     const list = users.filter((u) => (!role || u.role === role) && (!q || [u.name, u.username, u.sales_code].some((v) => (v || '').toLowerCase().includes(q))));
     $('#list').innerHTML = list.map((u) => {
       const bank = u.bank_account || u.sync_bank_account;
-      return `<div class="crow" data-id="${u.id}" style="cursor:pointer;${u.active ? '' : 'opacity:.5'}"><div class="avatar">${esc((u.name || '?').split(' ').map((p) => p[0]).slice(0, 2).join('').toUpperCase())}</div><div class="mid"><b>${esc(u.name)}</b><small>@${esc(u.username)} · ${esc(D.roles[u.role] || u.role)}${D.use_atasan && u.atasan_name ? ' · atasan ' + esc(u.atasan_name) : ''}</small>${bank ? '' : '<small class="t-red" style="font-weight:650">Rekening kosong</small>'}</div><div class="end"><small class="faint">${esc(u.sales_code || '')}</small></div></div>`;
+      return `<div class="crow" data-id="${u.id}" style="cursor:pointer;${u.active ? '' : 'opacity:.5'}"><div class="avatar">${esc((u.name || '?').split(' ').map((p) => p[0]).slice(0, 2).join('').toUpperCase())}</div><div class="mid"><b>${esc(u.name)}</b><small>@${esc(u.username)} · ${esc(D.roles[u.role] || u.role)}${D.use_atasan && u.atasan_name ? ' · atasan ' + esc(u.atasan_name) : ''}</small>${bank || u.role !== 'sales' ? '' : '<small class="t-red">Rekening kosong</small>'}</div><div class="end"><small class="faint">${esc(u.sales_code || '')}</small></div></div>`;
     }).join('') || '<div class="empty"><h3>Tidak ada pengguna</h3></div>';
   }
   function showPin(name, pin) {
@@ -40,7 +40,7 @@
     const isNew = !u;
     u = u || { role: 'sales', active: 1 };
     const atasans = users.filter((x) => ['atasan', 'super'].includes(x.role) && x.id !== u.id && x.active).map((x) => ({ id: x.id, label: x.name }));
-    const synced = u.sync_bank_account ? `<div class="flagline info"><span>Dari BC: ${esc(u.sync_bank_name || '')} ${esc(u.sync_bank_account)} · ${esc(u.sync_bank_holder || '')}</span></div>` : '';
+    const synced = u.sync_bank_account ? `<div class="flags"><div class="flagline info"><span>Dari BC: ${esc(u.sync_bank_name || '')} ${esc(u.sync_bank_account)} · ${esc(u.sync_bank_holder || '')}</span></div></div>` : '';
     const s = sheet({
       title: isNew ? 'Tambah pengguna' : u.name,
       body: `<div class="stack">

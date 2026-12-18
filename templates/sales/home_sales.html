@@ -9,6 +9,7 @@
   <a class="snap" href="{{ url_for('sales.camera') }}">
     <span class="snap-btn">{{ icon('camera') }}</span>
     <b>Foto struk</b>
+    <span class="go">{{ icon('chev') }}</span>
   </a>
   <div class="stats">
     <div class="stat"><small>Diproses</small><b class="num">{{ stats.proses|rupiah }}</b></div>
@@ -26,7 +27,7 @@
         <div class="avatar">{{ (c.brand_code or 'PV')[:3] }}</div>
         <div class="t">
           <b>{{ c.project_name or c.project_code or 'Klaim baru' }}</b>
-          <small>{{ 'Draft · ' if c.status == 'draft' }}{{ (c.submitted_at or c.created_at)|tgl(False) }}</small>
+          <small>{{ (c.submitted_at or c.created_at)|tgl(False) }}</small>
         </div>
         <span class="status"><span class="dot {{ c.tone }}"></span>{{ c.status_label }}</span>
       </div>
@@ -41,7 +42,7 @@
         <span class="muted">{{ c.receipt_count }} struk</span>
         <span class="amt num">{{ (c.approved_amount if c.status == 'terkirim' else c.total_amount)|rupiah }}</span>
       </div>
-      {% if c.status == 'revisi' and c.atasan_note %}<div class="flagline warn" style="margin-top:10px">{{ c.atasan_note }}</div>{% endif %}
+      {% if c.status == 'revisi' and c.atasan_note %}<div class="flags" style="margin-top:12px"><div class="flagline warn">{{ c.atasan_note }}</div></div>{% endif %}
     </a>
     {% endfor %}
   </div>
