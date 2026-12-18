@@ -33,4 +33,5 @@ class Config:
     MAX_UPLOAD_MB = int(env("MAX_UPLOAD_MB", "15"))
     SESSION_DAYS = int(env("SESSION_DAYS", "30"))
     COOKIE_SECURE = env("COOKIE_SECURE", "1") == "1"
+    USE_ATASAN = env("USE_ATASAN", "0") == "1"
     DUP_WINDOW_DAYS = int(env("DUP_WINDOW_DAYS", "400"))
