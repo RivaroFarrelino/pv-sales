@@ -13,7 +13,7 @@ from util import audit, now
 log = logging.getLogger("pvs.auth")
 bp = Blueprint("auth", __name__)
 
-ROLE_LABEL = {"sales": "Sales", "atasan": "Atasan", "kasir": "Kasir", "admin": "Admin"}
+ROLE_LABEL = {"sales": "Sales", "atasan": "Atasan", "kasir": "Kasir", "super": "Super"} if Config.USE_ATASAN else {"super": "Super", "kasir": "Kasir", "sales": "Sales"}
 
 
 def hash_pin(pin):
@@ -24,7 +24,7 @@ def seed_admin(d):
     r = d.one("SELECT COUNT(*) AS n FROM users")
     if r["n"] == 0 and Config.ADMIN_PIN:
         d.insert(
-            "INSERT INTO users (username, pin_hash, name, role, must_change_pin) VALUES (%s,%s,%s,'admin',0)",
+            "INSERT INTO users (username, pin_hash, name, role, must_change_pin) VALUES (%s,%s,%s,'super',0)",
             (Config.ADMIN_USERNAME.lower(), hash_pin(Config.ADMIN_PIN), "Administrator"),
         )
         log.info("seeded admin user %s", Config.ADMIN_USERNAME)
@@ -70,7 +70,7 @@ def csrf_protect():
 
 def has_role(*roles):
     u = g.get("user")
-    return bool(u) and (u["role"] == "admin" or u["role"] in roles)
+    return bool(u) and (u["role"] == "super" or u["role"] in roles)
 
 
 def login_required(fn):
@@ -116,9 +116,9 @@ def _start_session(u):
 def home_for(u):
     if u["role"] == "kasir":
         return url_for("kasir.index")
-    if u["role"] == "atasan":
+    if u["role"] == "atasan" and Config.USE_ATASAN:
         return url_for("atasan.index")
-    if u["role"] == "admin":
+    if u["role"] == "super":
         return url_for("kasir.index")
     return url_for("sales.home")
 
