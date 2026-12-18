@@ -18,18 +18,23 @@
   }
 
   function decidedHtml(r) {
-    if (r.kasir_status === 'confirmed') return `<span class="decided t-green">${icon('check')}Dikonfirmasi</span>`;
-    if (r.kasir_status === 'rejected') return `<span class="decided t-red">${icon('x')}Ditolak${r.kasir_note ? ` · <span class="muted" style="font-weight:500">${esc(r.kasir_note)}</span>` : ''}</span>`;
+    if (r.kasir_status === 'confirmed') return `<span class="state ok" role="status">${icon('check')}Dikonfirmasi</span>`;
+    if (r.kasir_status === 'rejected') return `<span class="state no" role="status">${icon('x')}Ditolak</span>`;
     return '';
   }
 
   function actsHtml(r) {
+    const name = esc(r.title || 'struk');
     if (mode === 'kasir') {
       if (!kasirCan()) return decidedHtml(r);
       if (r.kasir_status === 'pending') {
-        return `<button class="btn btn-sm btn-green" data-a="ok">${icon('check')}Konfirmasi</button><button class="btn btn-sm" data-a="no">Tolak</button><button class="link" data-a="edit">Ubah</button>`;
+        return `<div class="act-group" role="group" aria-label="Keputusan untuk ${name}">
+          <button type="button" class="abtn icon" data-a="edit" aria-label="Ubah ${name}" title="Ubah">${icon('edit')}</button>
+          <button type="button" class="abtn no" data-a="no" aria-label="Tolak ${name}">${icon('x')}<span>Tolak</span></button>
+          <button type="button" class="abtn ok" data-a="ok" aria-label="Konfirmasi ${name}">${icon('check')}<span>Konfirmasi</span></button>
+        </div>`;
       }
-      return `${decidedHtml(r)}<button class="link" data-a="undo">Batalkan</button>`;
+      return `<div class="act-group">${decidedHtml(r)}<button type="button" class="abtn ghost" data-a="undo" aria-label="Batalkan keputusan ${name}">${icon('undo')}<span>Batalkan</span></button></div>`;
     }
     if (mode === 'view' && ['terkirim', 'siap_kirim', 'gagal_kirim', 'mengirim', 'ditolak'].includes(claim.status)) return decidedHtml(r);
     return '';
@@ -45,6 +50,7 @@
       <div class="bd">
         <div class="l1"><b>${esc(r.title || 'Tanpa judul')}</b><span class="amt">${rp(r.amount)}</span></div>
         <div class="l2">${meta.map((m) => `<span>${esc(m)}</span>`).join('')}${r.note ? `<span>“${esc(r.note)}”</span>` : ''}</div>
+        ${r.kasir_status === 'rejected' && r.kasir_note ? `<div class="flagline block">${icon('x')}<span>${esc(r.kasir_note)}</span></div>` : ''}
         ${mode !== 'view' ? flagsHtml(r.flags, lv) : ''}
         ${r.category === 'etoll' && mode !== 'view' ? etoll(r.etoll) : ''}
       </div>
@@ -111,6 +117,21 @@
     if (i >= 0) receipts[i] = Object.assign({}, receipts[i], r, { etoll: r.etoll || receipts[i].etoll });
   }
 
+  const LIVE = { confirmed: 'dikonfirmasi', rejected: 'ditolak', pending: 'dibatalkan' };
+  function announce(msg) {
+    const lv = $('#live');
+    if (!lv) return;
+    lv.textContent = '';
+    setTimeout(() => { lv.textContent = msg; }, 30);
+  }
+  function focusNext(id) {
+    const items = $$('#list .ritem');
+    const i = items.findIndex((x) => +x.dataset.id === id);
+    const next = items.slice(i + 1).concat(items.slice(0, i + 1)).find((x) => x.querySelector('[data-a="ok"]'));
+    const btn = next ? next.querySelector('[data-a="ok"]') : $(`#r-${id} [data-a="undo"]`);
+    btn && btn.focus({ preventScroll: false });
+  }
+
   async function decide(id, status, extra = {}) {
     const el = $(`#r-${id}`);
     el && el.querySelectorAll('button').forEach((b) => (b.disabled = true));
@@ -119,6 +140,9 @@
       replace(res.receipt);
       claim = res.claim;
       render();
+      announce(`${res.receipt.title || 'Struk'} ${LIVE[status]}`);
+      if (status !== 'pending') focusNext(id);
+      else { const b = $(`#r-${id} [data-a="ok"]`); b && b.focus(); }
     } catch (e) {
       if (e.data?.need_force) {
         const ok = await confirmSheet({ title: 'Konfirmasi struk bermasalah?', text: e.message, ok: 'Tetap konfirmasi', danger: true });
