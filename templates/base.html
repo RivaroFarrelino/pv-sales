@@ -35,7 +35,7 @@
       <a href="{{ url_for('admin.master_page') }}" class="{{ 'on' if ep == 'admin.master_page' }}">{{ icon('db') }}Master data</a>
       {% endif %}
     </nav>
-    <a class="btn btn-primary btn-block new" href="{{ url_for('sales.new_claim') }}">{{ icon('plus') }}Klaim baru</a>
+    <a class="btn btn-primary btn-block new" href="{{ url_for('sales.camera') }}">{{ icon('camera') }}Foto struk</a>
     <a class="me" href="{{ url_for('auth.account') }}">
       <div class="avatar">{{ me.name|initials }}</div>
       <div class="ellipsis"><b style="font-size:14px">{{ me.name }}</b><br><small class="faint">{{ role_label[me.role] }}</small></div>
@@ -55,7 +55,7 @@
   <a class="tab {{ 'on' if ep.startswith('atasan.') }}" href="{{ url_for('atasan.index') }}">{{ icon('check-circle') }}Setujui</a>
   {% endif %}
   {% endif %}
-  <a class="tab-plus" href="{{ url_for('sales.new_claim') }}" aria-label="Klaim baru">{{ icon('plus') }}</a>
+  <a class="tab-plus" href="{{ url_for('sales.camera') }}" aria-label="Foto struk">{{ icon('camera') }}</a>
   {% if has_role('admin') %}
   <a class="tab {{ 'on' if ep.startswith('admin.') }}" href="{{ url_for('admin.users_page') }}">{{ icon('users') }}Admin</a>
   {% elif has_role('kasir') %}
