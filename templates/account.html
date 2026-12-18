@@ -14,7 +14,7 @@
   <div class="card card-pad stack">
     {% if rek %}
     <div class="rek"><div class="bank">{{ (rek.bank_name or 'BANK')[:4]|upper }}</div><div><b class="num">{{ rek.bank_account }}</b><small>{{ rek.bank_holder }} · {{ rek.bank_name }}</small></div></div>
-    {% else %}
+    {% elif me.role not in ('super', 'kasir') %}
     <div class="rek missing"><div><b>Rekening belum terdaftar</b><small>Hubungi admin</small></div></div>
     {% endif %}
     <div class="list-plain">
