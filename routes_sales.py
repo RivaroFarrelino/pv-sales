@@ -290,7 +290,7 @@ def api_submit(cid):
                 issues.append(f"{b['title'] or 'Struk'}: {' '.join(msgs)}")
             if issues:
                 return jsonify(error="Belum bisa dikirim.", issues=issues, blocked=[b["id"] for b in blocked]), 422
-            atasan_id = g.user["atasan_id"]
+            atasan_id = g.user["atasan_id"] if Config.USE_ATASAN else None
             status = "menunggu_atasan" if atasan_id else "menunggu_kasir"
             with d.tx():
                 no = c["claim_no"] or next_claim_no(d)
