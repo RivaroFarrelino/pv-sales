@@ -1,0 +1,69 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover, user-scalable=no">
+<meta name="theme-color" content="#000000">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="csrf" content="{{ csrf }}">
+<link rel="icon" href="/favicon.ico" sizes="48x48">
+<link rel="icon" type="image/svg+xml" href="{{ url_for('static', filename='img/logo.svg') }}?v={{ v }}">
+<link rel="apple-touch-icon" href="{{ url_for('static', filename='img/apple-touch-icon.png') }}?v={{ v }}">
+<title>Foto struk · PV Sales</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="{{ url_for('static', filename='css/app.css') }}?v={{ v }}">
+<link rel="stylesheet" href="{{ url_for('static', filename='css/camera.css') }}?v={{ v }}">
+</head>
+<body class="cam-body">
+<div class="cam" id="cam">
+  <video id="video" playsinline muted autoplay></video>
+  <img id="frozen" class="frozen hidden" alt="">
+  <div class="shade"><div class="frame" id="frame"><i class="c tl"></i><i class="c tr"></i><i class="c bl"></i><i class="c br"></i><div class="scanline hidden" id="scanline"></div></div></div>
+
+  <div class="cam-top">
+    <a class="cbtn" href="{{ url_for('sales.home') }}" id="close" aria-label="Tutup"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M6 6l12 12M18 6 6 18"/></svg></a>
+    <div class="cam-progress" id="prog"><div class="bar"><span id="progBar"></span></div><div class="pill"><span class="spin"></span><span id="progTxt">Memindai 0%</span></div></div>
+    <button class="cbtn" id="torch" aria-label="Lampu" disabled><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M13 2 4 14h7l-1 8 9-12h-7z"/></svg></button>
+  </div>
+
+  <div class="cam-fallback hidden" id="fallback">
+    <div class="fb-ico"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M4 8.5A2.5 2.5 0 0 1 6.5 6h1.3l1.4-2h5.6l1.4 2h1.3A2.5 2.5 0 0 1 20 8.5v9a2.5 2.5 0 0 1-2.5 2.5h-11A2.5 2.5 0 0 1 4 17.5z"/><circle cx="12" cy="13" r="3.5"/></svg></div>
+    <b>Kamera tidak bisa dibuka</b>
+    <span id="fbMsg">Izinkan akses kamera di browser, atau foto pakai kamera HP.</span>
+    <label class="btn btn-primary" for="nativeCam">Buka kamera HP</label>
+    <button class="btn fb-retry" id="retry">Coba lagi</button>
+  </div>
+
+  <div class="cam-bottom">
+    <div class="strip-cam" id="thumbs"></div>
+    <div class="controls">
+      <label class="side-btn" for="gallery" aria-label="Galeri"><span id="galThumb"></span><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="3" width="18" height="18" rx="3"/><circle cx="8.5" cy="8.5" r="1.5"/><path d="m21 15-5-5L5 21"/></svg></label>
+      <button class="shutter" id="shutter" aria-label="Ambil foto"><span></span></button>
+      <button class="side-btn done" id="done" aria-label="Selesai"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="m5 12.5 4.5 4.5L19 7.5"/></svg><em id="count" class="hidden">0</em></button>
+    </div>
+  </div>
+  <div class="flash" id="flash"></div>
+</div>
+
+<div class="result" id="result" aria-hidden="true">
+  <div class="rs-card">
+    <div class="rs-head">
+      <button class="icon-btn" id="rsBack" aria-label="Tutup"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M15 5l-7 7 7 7"/></svg></button>
+      <h3>Detail struk</h3>
+      <button class="rs-done" id="rsDone">Selesai</button>
+    </div>
+    <div class="rs-body" id="rsBody"></div>
+    <div class="rs-foot" id="rsFoot"></div>
+  </div>
+</div>
+
+<input type="file" id="gallery" accept="image/*" multiple class="hidden">
+<input type="file" id="nativeCam" accept="image/*" capture="environment" class="hidden">
+<div class="toast-wrap" id="toasts"></div>
+<script type="application/json" id="data">{{ {'cid': cid, 'receipts': receipts, 'categories': categories, 'max': max_receipts, 'edit_url': url_for('sales.edit_claim', cid=cid)}|tojson }}</script>
+<script src="{{ url_for('static', filename='js/app.js') }}?v={{ v }}"></script>
+<script src="{{ url_for('static', filename='js/camera.js') }}?v={{ v }}"></script>
+</body>
+</html>
