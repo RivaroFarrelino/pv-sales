@@ -29,7 +29,7 @@ def resolve_rekening(d, user):
 def can_view(claim, user):
     if not claim or not user:
         return False
-    if user["role"] in ("admin", "kasir"):
+    if user["role"] in ("super", "kasir"):
         return True
     if claim["user_id"] == user["id"]:
         return True
