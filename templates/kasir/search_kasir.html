@@ -7,7 +7,7 @@
   <div class="toolbar" style="margin-top:0">
     <div class="search" style="flex-basis:100%">
       {{ icon('search') }}
-      <input class="input" id="q" placeholder="Judul, merchant, no. struk, nominal, no. klaim" autocomplete="off" autofocus>
+      <input class="input" id="q" placeholder="Judul, merchant, no. struk, nominal, sales" autocomplete="off" autofocus>
     </div>
     <input class="input" type="date" id="from" style="width:auto;height:40px;border-radius:999px">
     <input class="input" type="date" id="to" style="width:auto;height:40px;border-radius:999px">
@@ -35,9 +35,9 @@
   const params = () => new URLSearchParams({ q: $('#q').value.trim(), from: $('#from').value, to: $('#to').value, cat: $('#cat').value, status: $('#st').value, page });
   function draw(more) {
     if (!items.length) { $('#res').innerHTML = `<div class="empty"><h3>Tidak ada hasil</h3><p>Coba kata kunci atau tanggal lain.</p></div>`; $('#more').classList.add('hidden'); return; }
-    $('#res').innerHTML = `<div class="table-wrap"><table class="table"><thead><tr><th></th><th>Struk</th><th>Tanggal</th><th>No. struk</th><th>Klaim</th><th>Status</th><th class="r">Nominal</th></tr></thead><tbody>${items.map((r) => {
+    $('#res').innerHTML = `<div class="table-wrap"><table class="table"><thead><tr><th></th><th>Struk</th><th>Tanggal</th><th>No. struk</th><th>Sales</th><th>Status</th><th class="r">Nominal</th></tr></thead><tbody>${items.map((r) => {
       const [tone, lbl] = KS[r.kasir_status] || KS.pending;
-      return `<tr class="click" data-href="/kasir/${r.claim_id}#r-${r.id}"><td style="width:56px"><img src="${esc(r.thumb)}" data-full="${esc(r.full)}" loading="lazy" style="width:44px;height:44px;border-radius:10px;object-fit:cover;cursor:zoom-in"></td><td><b>${esc(r.title || '-')}</b><div class="faint" style="font-size:12.5px">${esc(r.category_label || '')}${r.merchant ? ' · ' + esc(r.merchant) : ''}</div></td><td class="nowrap">${esc(fdate(r.trx_datetime) || '-')}</td><td>${esc(r.receipt_no || '-')}</td><td class="nowrap">${esc(r.claim_no || '-')}<div class="faint" style="font-size:12.5px">${esc(r.sales_name)}</div></td><td class="nowrap"><span class="status"><span class="dot ${tone}"></span>${lbl}</span></td><td class="r num nowrap"><b>${rp(r.amount)}</b></td></tr>`;
+      return `<tr class="click" data-href="/kasir/${r.claim_id}#r-${r.id}"><td style="width:56px"><img src="${esc(r.thumb)}" data-full="${esc(r.full)}" loading="lazy" style="width:44px;height:44px;border-radius:10px;object-fit:cover;cursor:zoom-in"></td><td><b>${esc(r.title || '-')}</b><div class="faint" style="font-size:12.5px">${esc(r.category_label || '')}${r.merchant ? ' · ' + esc(r.merchant) : ''}</div></td><td class="nowrap">${esc(fdate(r.trx_datetime) || '-')}</td><td>${esc(r.receipt_no || '-')}</td><td class="nowrap">${esc(r.sales_name)}<div class="faint" style="font-size:12.5px">${esc(fdate(r.submitted_at, false) || '')}</div></td><td class="nowrap"><span class="status"><span class="dot ${tone}"></span>${lbl}</span></td><td class="r num nowrap"><b>${rp(r.amount)}</b></td></tr>`;
     }).join('')}</tbody></table></div>`;
     $('#more').classList.toggle('hidden', !more);
   }
