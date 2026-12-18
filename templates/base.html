@@ -23,14 +23,14 @@
     <a class="brand" href="/"><img class="logo" src="{{ url_for('static', filename='img/logo.svg') }}?v={{ v }}" alt="PV"><b>PV Sales</b></a>
     <nav class="nav">
       <a href="{{ url_for('sales.home') }}" class="{{ 'on' if ep.startswith('sales.') }}">{{ icon('home') }}Klaim saya</a>
-      {% if has_role('atasan') %}
+      {% if use_atasan and has_role('atasan') %}
       <a href="{{ url_for('atasan.index') }}" class="{{ 'on' if ep.startswith('atasan.') }}">{{ icon('check-circle') }}Persetujuan</a>
       {% endif %}
       {% if has_role('kasir') %}
       <a href="{{ url_for('kasir.index') }}" class="{{ 'on' if ep in ('kasir.index','kasir.detail') }}">{{ icon('inbox') }}Kasir</a>
       <a href="{{ url_for('kasir.search_page') }}" class="{{ 'on' if ep == 'kasir.search_page' }}">{{ icon('search') }}Cari struk</a>
       {% endif %}
-      {% if has_role('admin') %}
+      {% if has_role('super') %}
       <a href="{{ url_for('admin.users_page') }}" class="{{ 'on' if ep == 'admin.users_page' }}">{{ icon('users') }}Pengguna</a>
       <a href="{{ url_for('admin.master_page') }}" class="{{ 'on' if ep == 'admin.master_page' }}">{{ icon('db') }}Master data</a>
       {% endif %}
@@ -51,12 +51,12 @@
   <a class="tab {{ 'on' if ep == 'kasir.search_page' }}" href="{{ url_for('kasir.search_page') }}">{{ icon('search') }}Cari</a>
   {% else %}
   <a class="tab {{ 'on' if ep.startswith('sales.') }}" href="{{ url_for('sales.home') }}">{{ icon('home') }}Beranda</a>
-  {% if has_role('atasan') %}
+  {% if use_atasan and has_role('atasan') %}
   <a class="tab {{ 'on' if ep.startswith('atasan.') }}" href="{{ url_for('atasan.index') }}">{{ icon('check-circle') }}Setujui</a>
   {% endif %}
   {% endif %}
   <a class="tab-plus" href="{{ url_for('sales.camera') }}" aria-label="Foto struk">{{ icon('camera') }}</a>
-  {% if has_role('admin') %}
+  {% if has_role('super') %}
   <a class="tab {{ 'on' if ep.startswith('admin.') }}" href="{{ url_for('admin.users_page') }}">{{ icon('users') }}Admin</a>
   {% elif has_role('kasir') %}
   <a class="tab {{ 'on' if ep.startswith('sales.') }}" href="{{ url_for('sales.home') }}">{{ icon('home') }}Klaim</a>
@@ -65,6 +65,7 @@
 </nav>
 <div class="toast-wrap" id="toasts"></div>
 <script src="{{ url_for('static', filename='js/app.js') }}?v={{ v }}"></script>
+
 {% block scripts %}{% endblock %}
 </body>
 </html>
