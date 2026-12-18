@@ -1,11 +1,11 @@
 {% extends "base.html" %}
 {% from "_icons.html" import icon %}
-{% block title %}{{ claim.claim_no or 'Klaim baru' }} · PV Sales{% endblock %}
+{% block title %}{{ 'Revisi klaim' if claim.status == 'revisi' else 'Klaim baru' }} · PV Sales{% endblock %}
 {% block body_class %}has-bottom{% endblock %}
 {% block content %}
 <header class="topbar wide"><div class="topbar-in">
   <a class="icon-btn" href="{{ url_for('sales.home') }}" aria-label="Kembali">{{ icon('back') }}</a>
-  <h1>{{ claim.claim_no or 'Klaim baru' }}</h1>
+  <h1>{{ 'Revisi klaim' if claim.status == 'revisi' else 'Klaim baru' }}</h1>
   {% if claim.status == 'draft' %}<button class="icon-btn" id="delDraft" aria-label="Hapus draft">{{ icon('trash') }}</button>{% endif %}
 </div></header>
 <div class="page wide">
