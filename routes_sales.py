@@ -68,24 +68,39 @@ def home():
     return render_template("sales/home_sales.html", items=items, stats=plain(stats), more=len(claims) == 20)
 
 
-@bp.route("/klaim/baru")
-@login_required
-def new_claim():
-    d = db()
+def _draft_id(d):
     c = d.one(
         "SELECT c.id FROM claims c WHERE c.user_id=%s AND c.status='draft' AND NOT EXISTS "
         "(SELECT 1 FROM receipts r WHERE r.claim_id=c.id AND r.deleted=0) ORDER BY c.id DESC LIMIT 1",
         (g.user["id"],),
     )
     if c:
-        return redirect(url_for("sales.edit_claim", cid=c["id"]))
+        return c["id"]
     last = d.one("SELECT brand_code, project_code, project_name, dept_code FROM claims WHERE user_id=%s AND status<>'draft' ORDER BY id DESC LIMIT 1", (g.user["id"],)) or {}
     cid = d.insert(
         "INSERT INTO claims (user_id, brand_code, project_code, project_name, dept_code, status) VALUES (%s,%s,%s,%s,%s,'draft')",
         (g.user["id"], g.user["default_brand"] or last.get("brand_code"), last.get("project_code"), last.get("project_name"), g.user["default_dept"] or last.get("dept_code")),
     )
     log.info("draft created claim=%s user=%s", cid, g.user["id"])
-    return redirect(url_for("sales.edit_claim", cid=cid))
+    return cid
+
+
+@bp.route("/klaim/baru")
+@login_required
+def new_claim():
+    return redirect(url_for("sales.camera"))
+
+
+@bp.route("/foto")
+@login_required
+def camera():
+    d = db()
+    cid = request.args.get("claim", type=int)
+    c = d.one("SELECT id, status, user_id FROM claims WHERE id=%s", (cid,)) if cid else None
+    if not c or c["user_id"] != g.user["id"] or c["status"] not in EDITABLE:
+        cid = _draft_id(d)
+    receipts = list_receipts(d, cid)
+    return render_template("sales/camera_sales.html", cid=cid, receipts=receipts, categories=CATEGORIES, max_receipts=Config.MAX_RECEIPTS_PER_CLAIM)
 
 
 @bp.route("/klaim/<int:cid>/ubah")
