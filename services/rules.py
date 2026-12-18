@@ -4,7 +4,7 @@ from datetime import timedelta
 
 from config import Config
 from services.storage import hamming_hex
-from util import dumps, norm_text, now, rupiah
+from util import BULAN, dumps, norm_text, now, rupiah
 
 log = logging.getLogger("pvs.rules")
 
@@ -15,18 +15,23 @@ BASE = (
     "WHERE r.deleted=0 AND r.id<>%s AND r.kasir_status<>'rejected' AND c.status<>'ditolak' "
     "AND (c.status<>'draft' OR c.id=%s) "
 )
-PICK = "SELECT r.id, r.claim_id, r.amount, c.claim_no, c.user_id, u.name "
+PICK = "SELECT r.id, r.claim_id, r.amount, c.claim_no, c.submitted_at, c.status AS claim_status, c.user_id, u.name "
 
 
 def _hm(dt):
     return f"{dt.hour:02d}.{dt.minute:02d}" if dt else "-"
 
 
+def _label(row):
+    when = row.get("submitted_at")
+    return f"klaim {when.day} {BULAN[when.month - 1]} {when.year}" if when else "klaim lain"
+
+
 def _where(row, r):
     if row["claim_id"] == r["claim_id"]:
         return "di klaim ini"
     who = "" if row["user_id"] == r["user_id"] else f" milik {row['name']}"
-    return f"di {row['claim_no'] or 'klaim lain'}{who}"
+    return f"di {_label(row)}{who}"
 
 
 def _ocr(r):
@@ -73,13 +78,13 @@ def _duplicates(d, r, add):
             add("dup_code", "block", f"Kode transaksi {r['trx_code']} sudah diklaim {_where(row, r)}.")
 
     rej = d.one(
-        "SELECT c.claim_no, r.kasir_note FROM receipts r JOIN claims c ON c.id=r.claim_id WHERE r.deleted=0 AND r.id<>%s AND r.kasir_status='rejected' "
+        "SELECT c.claim_no, c.submitted_at, r.kasir_note FROM receipts r JOIN claims c ON c.id=r.claim_id WHERE r.deleted=0 AND r.id<>%s AND r.kasir_status='rejected' "
         "AND (r.sha256=%s OR (r.receipt_no_norm IS NOT NULL AND r.receipt_no_norm=%s AND r.merchant_norm<=>%s) "
         "OR (r.trx_datetime=%s AND r.amount=%s AND r.merchant_norm<=>%s)) ORDER BY r.kasir_at DESC LIMIT 1",
         (r["id"], r["sha256"], r["receipt_no_norm"], r["merchant_norm"], r["trx_datetime"], r["amount"], r["merchant_norm"]),
     )
     if rej:
-        add("was_rejected", "warn", f"Struk ini pernah ditolak kasir di {rej['claim_no']}" + (f": {rej['kasir_note']}" if rej["kasir_note"] else "."))
+        add("was_rejected", "warn", f"Struk ini pernah ditolak kasir di {_label(rej)}" + (f": {rej['kasir_note']}" if rej["kasir_note"] else "."))
 
     dt, amt = r["trx_datetime"], r["amount"]
     if dt and amt is not None and float(amt) > 0:
@@ -112,7 +117,7 @@ def _etoll(d, r, ocr, add):
         return
 
     dup = d.one(
-        "SELECT e2.gate, e2.trx_datetime, c.claim_no, c.id AS claim_id, c.user_id, u.name "
+        "SELECT e2.gate, e2.trx_datetime, c.claim_no, c.submitted_at, c.id AS claim_id, c.user_id, u.name "
         "FROM etoll_rows e1 JOIN etoll_rows e2 ON e2.trx_datetime=e1.trx_datetime AND e2.gate_norm=e1.gate_norm AND e2.receipt_id<>e1.receipt_id "
         "JOIN receipts r2 ON r2.id=e2.receipt_id JOIN claims c ON c.id=r2.claim_id JOIN users u ON u.id=c.user_id "
         "WHERE e1.receipt_id=%s AND e1.trx_datetime IS NOT NULL AND r2.deleted=0 AND r2.kasir_status<>'rejected' "
