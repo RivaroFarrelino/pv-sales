@@ -290,7 +290,7 @@ def search():
     st = request.args.get("status") or None
     page = max(1, request.args.get("page", 1, type=int))
     sql = (
-        "SELECT r.*, c.claim_no, c.status AS claim_status, u.name AS sales_name FROM receipts r "
+        "SELECT r.*, c.claim_no, c.submitted_at, c.status AS claim_status, u.name AS sales_name FROM receipts r "
         "JOIN claims c ON c.id=r.claim_id JOIN users u ON u.id=c.user_id WHERE r.deleted=0 AND c.status NOT IN ('draft','revisi')"
     )
     args = []
@@ -319,6 +319,6 @@ def search():
     items = []
     for r in rows[:40]:
         o = receipt_out(r)
-        o.update(claim_no=r["claim_no"], claim_status=r["claim_status"], sales_name=r["sales_name"])
+        o.update(claim_status=r["claim_status"], sales_name=r["sales_name"], submitted_at=r["submitted_at"].strftime("%Y-%m-%d %H:%M") if r["submitted_at"] else None)
         items.append(o)
     return jsonify(items=items, more=more)
