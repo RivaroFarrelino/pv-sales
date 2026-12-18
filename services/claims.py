@@ -1,5 +1,6 @@
 import json
 import logging
+import re
 from concurrent.futures import ThreadPoolExecutor
 
 from flask import g
@@ -129,6 +130,26 @@ def requeue_stale(d, cid):
     return len(rows)
 
 
+_STATION = re.compile(r"^\d{2}[.\-\s]?\d{3}[.\-\s]?\d{2,3}$")
+_NOT_ID = re.compile(r"^(npwp|telp|tel|hp|kasir|shift|pompa|nozzle|meja)\b", re.I)
+
+
+def _clean_txn_no(value, merchant=None):
+    v = (value or "").strip()[:80]
+    if not v:
+        return None
+    if _STATION.match(v) or _NOT_ID.match(v):
+        log.info("drop non-unique number %r", v)
+        return None
+    digits = re.sub(r"\D", "", v)
+    if merchant and digits and len(digits) >= 6 and digits in re.sub(r"\D", "", merchant):
+        log.info("drop number that matches merchant/station %r", v)
+        return None
+    if len(re.sub(r"[^A-Za-z0-9]", "", v)) < 3:
+        return None
+    return v
+
+
 def _apply_ocr(d, r, data, ms):
     cat = data.get("category") if data.get("category") in CATEGORIES else "lainnya"
     amount = parse_amount(data.get("amount"))
@@ -145,7 +166,8 @@ def _apply_ocr(d, r, data, ms):
     if cat == "etoll" and amount is None:
         s = sum(float(x.get("amount") or 0) for _, x in parsed if x.get("kind") != "topup")
         amount = parse_amount(s) if s else None
-    receipt_no = (data.get("receipt_no") or "").strip()[:80] or None
+    receipt_no = _clean_txn_no(data.get("receipt_no"), data.get("merchant")) if data.get("receipt_no_sure", True) else None
+    trx_code = _clean_txn_no(data.get("trx_code"), data.get("merchant"))
     merchant = (data.get("merchant") or "").strip()[:150] or None
     title = (data.get("title") or "").strip()[:150] or (merchant or CATEGORIES[cat])
     d.run(
@@ -153,7 +175,7 @@ def _apply_ocr(d, r, data, ms):
         "receipt_no=%s, receipt_no_norm=%s, trx_code=%s, trx_datetime=%s, amount=%s, ocr_amount=%s, ocr_datetime=%s, ocr_receipt_no=%s WHERE id=%s",
         (
             json.dumps(data, ensure_ascii=False), ms, cat, title, merchant, norm_text(merchant) or None,
-            receipt_no, norm_no(receipt_no), norm_no(data.get("trx_code")), dt, amount, amount, dt, receipt_no, r["id"],
+            receipt_no, norm_no(receipt_no), norm_no(trx_code), dt, amount, amount, dt, receipt_no, r["id"],
         ),
     )
     d.run("DELETE FROM etoll_rows WHERE receipt_id=%s", (r["id"],))
