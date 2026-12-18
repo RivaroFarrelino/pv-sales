@@ -151,8 +151,6 @@ def _etoll(d, r, ocr, add):
         if a["kind"] == "masuk" and b["kind"] == "keluar":
             if not diff_gate and a["gate_norm"]:
                 add("etoll_same_gate", "warn", f"Masuk & keluar di gerbang sama: {a['gate']}.")
-            if mins > 600:
-                add("etoll_long", "info", f"{label}: perjalanan {int(mins // 60)} jam di dalam tol.")
         if not balance_flagged and a["balance"] is not None and b["balance"] is not None and b["amount"] is not None:
             expected = float(a["balance"]) - float(b["amount"])
             if abs(expected - float(b["balance"])) > 1 and float(b["balance"]) < float(a["balance"]):
@@ -177,8 +175,6 @@ def _fields(d, r, ocr, add):
         age = (t.date() - dt.date()).days
         if age > Config.MAX_RECEIPT_AGE_DAYS:
             add("old", "warn", f"Struk sudah {age} hari.")
-        if (dt.hour or dt.minute) and dt.hour < 4 and r["category"] not in ("hotel", "etoll"):
-            add("night", "info", f"Transaksi jam {_hm(dt)}.")
         if r["category"] == "makan":
             n = d.one(
                 "SELECT COUNT(*) AS n FROM receipts r JOIN claims c ON c.id=r.claim_id WHERE r.user_id=%s AND r.deleted=0 "
@@ -188,8 +184,6 @@ def _fields(d, r, ocr, add):
             if n > 3:
                 add("many_meals", "info", f"{n} struk makan di tanggal yang sama.")
 
-    if r["ocr_status"] == "failed":
-        add("manual", "info", "Diisi manual, tidak terbaca otomatis.")
     if not ocr:
         return
     if ocr.get("is_receipt") is False:
@@ -200,8 +194,6 @@ def _fields(d, r, ocr, add):
         add("handwritten", "warn", "Nota tulisan tangan.")
     if ocr.get("edited_suspect"):
         add("edited_photo", "warn", "Ada tanda foto/angka diedit.")
-    if ocr.get("notes"):
-        add("ai_note", "info", ocr["notes"][:200])
 
     fuel = ocr.get("fuel") or {}
     if r["category"] == "bbm" and fuel.get("liters") and fuel.get("price_per_liter") and r["amount"]:
