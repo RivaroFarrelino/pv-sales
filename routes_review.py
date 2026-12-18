@@ -20,8 +20,8 @@ KASIR_OPEN = ("menunggu_kasir", "siap_kirim", "gagal_kirim", "ditolak")
 def index():
     d = db()
     tab = request.args.get("tab", "menunggu")
-    mine = "" if g.user["role"] == "admin" else " AND c.atasan_id=%s"
-    args = [] if g.user["role"] == "admin" else [g.user["id"]]
+    mine = "" if g.user["role"] == "super" else " AND c.atasan_id=%s"
+    args = [] if g.user["role"] == "super" else [g.user["id"]]
     if tab == "riwayat":
         rows = d.all(
             "SELECT c.*, u.name AS sales_name FROM claims c JOIN users u ON u.id=c.user_id WHERE c.atasan_at IS NOT NULL" + mine + " ORDER BY c.atasan_at DESC LIMIT 60",
@@ -57,7 +57,7 @@ def index():
 def detail(cid):
     d = db()
     c = get_claim(d, cid)
-    if not c or (g.user["role"] != "admin" and c["atasan_id"] != g.user["id"]):
+    if not c or (g.user["role"] != "super" and c["atasan_id"] != g.user["id"]):
         abort(404)
     return render_template("review.html", mode="atasan", claim=claim_out(c), receipts=list_receipts(d, cid, "date"), categories=CATEGORIES)
 
@@ -65,7 +65,7 @@ def detail(cid):
 def _atasan_decide(cid, action):
     d = db()
     c = d.one("SELECT * FROM claims WHERE id=%s", (cid,))
-    if not c or (g.user["role"] != "admin" and c["atasan_id"] != g.user["id"]):
+    if not c or (g.user["role"] != "super" and c["atasan_id"] != g.user["id"]):
         return jsonify(error="Klaim tidak ditemukan."), 404
     note = ((request.get_json(silent=True) or {}).get("note") or "").strip()[:500]
     if action == "return" and not note:
