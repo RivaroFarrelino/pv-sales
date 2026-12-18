@@ -136,6 +136,9 @@
   }
 
   fileIn.addEventListener('change', () => { addFiles(fileIn.files); fileIn.value = ''; });
+  addTile.addEventListener('click', (e) => {
+    if (matchMedia('(pointer: coarse)').matches) { e.preventDefault(); location.href = `/foto?claim=${claim.id}`; }
+  });
   ['dragenter', 'dragover'].forEach((ev) => document.addEventListener(ev, (e) => { if (e.dataTransfer?.types?.includes('Files')) { e.preventDefault(); addTile.classList.add('drop-hint'); } }));
   ['dragleave', 'drop'].forEach((ev) => document.addEventListener(ev, () => addTile.classList.remove('drop-hint')));
   document.addEventListener('drop', (e) => { if (e.dataTransfer?.files?.length) { e.preventDefault(); addFiles(e.dataTransfer.files); } });
