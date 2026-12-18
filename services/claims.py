@@ -47,11 +47,14 @@ def get_claim(d, cid):
     )
 
 
+HIDDEN_FLAGS = {"ai_note", "night", "manual", "etoll_long"}
+
+
 def receipt_out(r, etoll=None):
     flags = []
     if r.get("flags"):
         try:
-            flags = json.loads(r["flags"])
+            flags = [f for f in json.loads(r["flags"]) if f.get("code") not in HIDDEN_FLAGS]
         except ValueError:
             flags = []
     o = {
