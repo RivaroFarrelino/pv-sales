@@ -274,7 +274,7 @@ def api_submit(cid):
     if not c["dept_code"]:
         issues.append("Dept belum dipilih.")
     rek = resolve_rekening(d, g.user)
-    if not rek:
+    if not rek and g.user["role"] not in ("super", "kasir"):
         issues.append("Rekening kamu belum terdaftar. Hubungi admin.")
     pending = d.one("SELECT COUNT(*) AS n FROM receipts WHERE claim_id=%s AND deleted=0 AND ocr_status IN ('pending','processing')", (cid,))["n"]
     if pending:
@@ -296,7 +296,7 @@ def api_submit(cid):
                 no = c["claim_no"] or next_claim_no(d)
                 d.run(
                     "UPDATE claims SET claim_no=%s, status=%s, atasan_id=%s, atasan_note=NULL, atasan_at=NULL, bank_name=%s, bank_account=%s, bank_holder=%s, submitted_at=%s WHERE id=%s",
-                    (no, status, atasan_id, rek["bank_name"], rek["bank_account"], rek["bank_holder"], now(), cid),
+                    (no, status, atasan_id, (rek or {}).get("bank_name"), (rek or {}).get("bank_account"), (rek or {}).get("bank_holder"), now(), cid),
                 )
             recalc(d, cid)
     except TimeoutError:
