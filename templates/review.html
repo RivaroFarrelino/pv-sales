@@ -1,12 +1,12 @@
 {% extends "base.html" %}
 {% from "_icons.html" import icon %}
-{% block title %}{{ claim.claim_no }} · PV Sales{% endblock %}
+{% block title %}{{ claim.project_name or claim.project_code or 'Klaim' }} · PV Sales{% endblock %}
 {% block body_class %}{{ 'has-bottom' if mode in ('atasan','kasir') }}{% endblock %}
 {% block content %}
 {% set back = url_for('kasir.index') if mode == 'kasir' else url_for('atasan.index') if mode == 'atasan' else url_for('sales.home') %}
 <header class="topbar wide"><div class="topbar-in">
   <a class="icon-btn" href="{{ back }}" aria-label="Kembali">{{ icon('back') }}</a>
-  <h1>{{ claim.claim_no }}</h1>
+  <h1>{{ claim.project_name or claim.project_code or 'Klaim' }}</h1>
   <span class="status" id="stLabel"><span class="dot {{ claim.tone }}"></span>{{ claim.status_label }}</span>
 </div></header>
 <div class="page wide">
@@ -51,6 +51,7 @@
   </div>
   {% endif %}
   <div id="list"></div>
+  <div id="live" class="sr-only" aria-live="polite"></div>
 </div>
 
 {% if mode == 'atasan' and claim.status == 'menunggu_atasan' %}
