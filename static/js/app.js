@@ -195,3 +195,152 @@ const PV = (() => {
 
   return { $, $$, esc, icon, api, upload, compress, toast, sheet, confirmSheet, lightbox, rp, fdate, fday, ftime, parseDt, toLocalInput, parseRp, fmtInputRp, debounce, readJSON, flagsHtml };
 })();
+
+(() => {
+  const proto = Object.getOwnPropertyDescriptor(HTMLSelectElement.prototype, 'value');
+  const protoIdx = Object.getOwnPropertyDescriptor(HTMLSelectElement.prototype, 'selectedIndex');
+  const chev = '<svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M6 9l6 6 6-6"/></svg>';
+  const tick = '<svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="m5 12.5 4.5 4.5L19 7.5"/></svg>';
+  const esc = (s) => String(s ?? '').replace(/[&<>"]/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
+  const parts = (t) => { const i = t.indexOf(' · '); return i < 0 ? [t, ''] : [t.slice(0, i), t.slice(i + 3)]; };
+  let open = null;
+
+  const close = (focus) => {
+    if (!open) return;
+    const { pop, btn } = open;
+    open = null;
+    btn.setAttribute('aria-expanded', 'false');
+    btn.classList.remove('on');
+    pop.classList.remove('show');
+    setTimeout(() => pop.remove(), 150);
+    if (focus) btn.focus();
+  };
+
+  const place = (btn, pop) => {
+    if (window.matchMedia('(max-width:640px)').matches) { pop.classList.add('sheet-mode'); return; }
+    const r = btn.getBoundingClientRect();
+    const w = Math.max(r.width, 220);
+    const below = window.innerHeight - r.bottom - 12;
+    const up = below < 240 && r.top > below;
+    pop.style.width = w + 'px';
+    pop.style.left = Math.min(r.left, window.innerWidth - w - 8) + 'px';
+    if (up) { pop.style.bottom = (window.innerHeight - r.top + 6) + 'px'; pop.style.maxHeight = Math.min(340, r.top - 16) + 'px'; }
+    else { pop.style.top = (r.bottom + 6) + 'px'; pop.style.maxHeight = Math.min(340, below) + 'px'; }
+  };
+
+  const openFor = (sel, btn) => {
+    close();
+    const opts = [...sel.options].filter((o) => !o.disabled);
+    const searchable = opts.length > 8;
+    const pop = document.createElement('div');
+    pop.className = 'dd-pop';
+    pop.innerHTML = `${window.matchMedia('(max-width:640px)').matches ? '<div class="dd-grab"></div>' : ''}${searchable ? '<div class="dd-search"><input type="search" placeholder="Cari" autocomplete="off" spellcheck="false"></div>' : ''}<div class="dd-list" role="listbox"></div>`;
+    const list = pop.querySelector('.dd-list');
+    const q = pop.querySelector('input');
+    let items = [];
+    let act = 0;
+    const render = () => {
+      const k = (q?.value || '').trim().toLowerCase();
+      items = opts.filter((o) => !k || o.text.toLowerCase().includes(k));
+      act = Math.max(0, items.findIndex((o) => o.value === proto.get.call(sel)));
+      list.innerHTML = items.length ? items.map((o, i) => {
+        const [a, b] = parts(o.text);
+        const on = o.value === proto.get.call(sel);
+        return `<div class="dd-opt${on ? ' sel' : ''}${i === act ? ' act' : ''}${o.value === '' ? ' ph' : ''}" role="option" aria-selected="${on}" data-i="${i}"><span class="dd-t">${esc(a)}${b ? `<small>${esc(b)}</small>` : ''}</span>${on ? tick : ''}</div>`;
+      }).join('') : '<div class="dd-empty">Tidak ditemukan</div>';
+    };
+    const setAct = (i) => {
+      act = Math.max(0, Math.min(items.length - 1, i));
+      list.querySelectorAll('.dd-opt').forEach((n) => n.classList.toggle('act', +n.dataset.i === act));
+      list.querySelector('.dd-opt.act')?.scrollIntoView({ block: 'nearest' });
+    };
+    const choose = (i) => {
+      const o = items[i];
+      if (!o) return;
+      if (o.value !== proto.get.call(sel)) {
+        proto.set.call(sel, o.value);
+        sync(sel);
+        sel.dispatchEvent(new Event('input', { bubbles: true }));
+        sel.dispatchEvent(new Event('change', { bubbles: true }));
+      }
+      close(true);
+    };
+    render();
+    list.addEventListener('mousedown', (e) => e.preventDefault());
+    list.addEventListener('click', (e) => { const n = e.target.closest('.dd-opt'); if (n) choose(+n.dataset.i); });
+    list.addEventListener('mousemove', (e) => { const n = e.target.closest('.dd-opt'); if (n && +n.dataset.i !== act) setAct(+n.dataset.i); });
+    const keys = (e) => {
+      if (e.key === 'ArrowDown') { e.preventDefault(); setAct(act + 1); }
+      else if (e.key === 'ArrowUp') { e.preventDefault(); setAct(act - 1); }
+      else if (e.key === 'Enter') { e.preventDefault(); choose(act); }
+      else if (e.key === 'Escape') { e.preventDefault(); close(true); }
+      else if (e.key === 'Tab') close();
+    };
+    pop.addEventListener('keydown', keys);
+    q?.addEventListener('input', () => { render(); setAct(0); });
+    document.body.appendChild(pop);
+    place(btn, pop);
+    open = { pop, btn, sel, keys };
+    btn.setAttribute('aria-expanded', 'true');
+    btn.classList.add('on');
+    requestAnimationFrame(() => {
+      pop.classList.add('show');
+      list.querySelector('.dd-opt.sel')?.scrollIntoView({ block: 'center' });
+      if (q && !window.matchMedia('(pointer:coarse)').matches) q.focus(); else list.setAttribute('tabindex', '-1'), list.focus({ preventScroll: true });
+    });
+  };
+
+  const sync = (sel) => {
+    const btn = sel._dd;
+    if (!btn) return;
+    const o = sel.options[protoIdx.get.call(sel)];
+    const txt = o ? o.text : '';
+    btn.querySelector('.dd-val').textContent = txt;
+    btn.classList.toggle('ph', !o || o.value === '');
+    btn.classList.toggle('err', sel.classList.contains('err'));
+    btn.disabled = sel.disabled;
+  };
+
+  const enhance = (sel) => {
+    if (sel._dd || sel.multiple) return;
+    const btn = document.createElement('button');
+    btn.type = 'button';
+    btn.className = 'dd-btn';
+    btn.setAttribute('aria-haspopup', 'listbox');
+    btn.setAttribute('aria-expanded', 'false');
+    if (sel.getAttribute('style')) btn.setAttribute('style', sel.getAttribute('style'));
+    btn.innerHTML = `<span class="dd-val"></span>${chev}`;
+    if (sel.id) {
+      document.querySelectorAll(`label[for="${CSS.escape(sel.id)}"]`).forEach((l) => l.addEventListener('click', (e) => { e.preventDefault(); btn.focus(); }));
+      btn.setAttribute('aria-label', document.querySelector(`label[for="${CSS.escape(sel.id)}"]`)?.textContent.trim() || '');
+    }
+    sel._dd = btn;
+    sel.classList.add('dd-native');
+    sel.tabIndex = -1;
+    sel.setAttribute('aria-hidden', 'true');
+    sel.after(btn);
+    Object.defineProperty(sel, 'value', { configurable: true, get() { return proto.get.call(this); }, set(v) { proto.set.call(this, v); sync(this); } });
+    Object.defineProperty(sel, 'selectedIndex', { configurable: true, get() { return protoIdx.get.call(this); }, set(v) { protoIdx.set.call(this, v); sync(this); } });
+    sel.focus = () => btn.focus();
+    sel.addEventListener('change', () => sync(sel));
+    new MutationObserver(() => sync(sel)).observe(sel, { attributes: true, attributeFilter: ['class', 'disabled'], childList: true, subtree: true });
+    btn.addEventListener('click', () => (open && open.sel === sel ? close(true) : openFor(sel, btn)));
+    btn.addEventListener('keydown', (e) => {
+      if (['ArrowDown', 'ArrowUp', 'Enter', ' '].includes(e.key) && !(open && open.sel === sel)) { e.preventDefault(); openFor(sel, btn); }
+      else if (open && open.sel === sel) open.keys(e);
+    });
+    sync(sel);
+  };
+
+  const scan = (root) => root.querySelectorAll?.('select.select').forEach(enhance);
+  document.addEventListener('mousedown', (e) => { if (open && !open.pop.contains(e.target) && !open.btn.contains(e.target)) close(); });
+  document.addEventListener('touchstart', (e) => { if (open && !open.pop.contains(e.target) && !open.btn.contains(e.target)) close(); }, { passive: true });
+  const floating = () => open && !open.pop.classList.contains('sheet-mode');
+  window.addEventListener('resize', () => { if (floating()) close(); });
+  document.addEventListener('scroll', (e) => { if (floating() && !open.pop.contains(e.target)) close(); }, true);
+  const boot = () => {
+    scan(document);
+    new MutationObserver((ms) => ms.forEach((m) => m.addedNodes.forEach((n) => { if (n.nodeType !== 1) return; if (n.matches?.('select.select')) enhance(n); else scan(n); }))).observe(document.body, { childList: true, subtree: true });
+  };
+  if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', boot); else boot();
+})();
