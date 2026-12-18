@@ -76,11 +76,7 @@ def _draft_id(d):
     )
     if c:
         return c["id"]
-    last = d.one("SELECT brand_code, project_code, project_name, dept_code FROM claims WHERE user_id=%s AND status<>'draft' ORDER BY id DESC LIMIT 1", (g.user["id"],)) or {}
-    cid = d.insert(
-        "INSERT INTO claims (user_id, brand_code, project_code, project_name, dept_code, status) VALUES (%s,%s,%s,%s,%s,'draft')",
-        (g.user["id"], g.user["default_brand"] or last.get("brand_code"), last.get("project_code"), last.get("project_name"), g.user["default_dept"] or last.get("dept_code")),
-    )
+    cid = d.insert("INSERT INTO claims (user_id, status) VALUES (%s,'draft')", (g.user["id"],))
     log.info("draft created claim=%s user=%s", cid, g.user["id"])
     return cid
 
