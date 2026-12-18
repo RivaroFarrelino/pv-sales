@@ -28,7 +28,7 @@ def _users(d):
 
 
 @admin_bp.route("/admin/pengguna")
-@roles_required("admin")
+@roles_required("super")
 def users_page():
     d = db()
     return render_template(
@@ -65,7 +65,7 @@ def _clean_user(body, creating):
 
 
 @admin_bp.post("/api/admin/users")
-@roles_required("admin")
+@roles_required("super")
 def create_user():
     d = db()
     try:
@@ -86,7 +86,7 @@ def create_user():
 
 
 @admin_bp.patch("/api/admin/users/<int:uid>")
-@roles_required("admin")
+@roles_required("super")
 def update_user(uid):
     d = db()
     try:
@@ -95,7 +95,7 @@ def update_user(uid):
         return jsonify(error=str(e)), 400
     if data.get("atasan_id") == uid:
         return jsonify(error="Atasan tidak boleh diri sendiri."), 400
-    if uid == g.user["id"] and (data.get("active") == 0 or (data.get("role") and data["role"] != "admin")):
+    if uid == g.user["id"] and (data.get("active") == 0 or (data.get("role") and data["role"] != "super")):
         return jsonify(error="Tidak bisa menonaktifkan atau menurunkan akun sendiri."), 400
     if "username" in data and d.one("SELECT 1 AS x FROM users WHERE username=%s AND id<>%s", (data["username"], uid)):
         return jsonify(error="Username sudah dipakai."), 409
@@ -106,7 +106,7 @@ def update_user(uid):
 
 
 @admin_bp.post("/api/admin/users/<int:uid>/reset-pin")
-@roles_required("admin")
+@roles_required("super")
 def reset_pin(uid):
     d = db()
     pin = f"{secrets.randbelow(1000000):06d}"
@@ -118,7 +118,7 @@ def reset_pin(uid):
 
 
 @admin_bp.route("/admin/master")
-@roles_required("admin")
+@roles_required("super")
 def master_page():
     d = db()
     stats = {}
@@ -129,7 +129,7 @@ def master_page():
 
 
 @admin_bp.get("/api/admin/master/<entity>")
-@roles_required("admin")
+@roles_required("super")
 def master_list(entity):
     table = {"brands": "master_brand", "projects": "master_project", "depts": "master_dept"}.get(entity)
     if not table:
