@@ -51,6 +51,7 @@ def create_app():
             "categories": CATEGORIES,
             "v": asset_v,
             "initials": initials,
+            "use_atasan": Config.USE_ATASAN,
         }
 
     app.add_template_filter(rupiah, "rupiah")
