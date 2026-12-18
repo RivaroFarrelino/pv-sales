@@ -6,6 +6,10 @@
     <h2>Klaim saya</h2>
     <p>Hai, {{ me.name.split(' ')[0] }}</p>
   </div>
+  <a class="snap" href="{{ url_for('sales.camera') }}">
+    <span class="snap-btn">{{ icon('camera') }}</span>
+    <b>Foto struk</b>
+  </a>
   <div class="stats">
     <div class="stat"><small>Diproses</small><b class="num">{{ stats.proses|rupiah }}</b></div>
     <div class="stat"><small>Cair bulan ini</small><b class="num">{{ stats.selesai_bulan|rupiah }}</b></div>
@@ -47,7 +51,7 @@
     <div class="ill">{{ icon('receipt') }}</div>
     <h3>Belum ada klaim</h3>
     <p>Foto struk perjalananmu, sisanya biar sistem yang baca.</p>
-    <a class="btn btn-primary" href="{{ url_for('sales.new_claim') }}" style="margin-top:16px">{{ icon('camera') }}Mulai klaim</a>
+    <a class="btn btn-primary" href="{{ url_for('sales.camera') }}" style="margin-top:16px">{{ icon('camera') }}Foto struk</a>
   </div>
   {% endif %}
 </div>
