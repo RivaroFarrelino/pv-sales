@@ -50,7 +50,7 @@
       <div class="bd">
         <div class="l1"><b>${esc(r.title || 'Tanpa judul')}</b><span class="amt">${rp(r.amount)}</span></div>
         <div class="l2">${meta.map((m) => `<span>${esc(m)}</span>`).join('')}${r.note ? `<span>“${esc(r.note)}”</span>` : ''}</div>
-        ${r.kasir_status === 'rejected' && r.kasir_note ? `<div class="flagline block">${icon('x')}<span>${esc(r.kasir_note)}</span></div>` : ''}
+        ${r.kasir_status === 'rejected' && r.kasir_note ? `<div class="flags"><div class="flagline block"><span>Ditolak: ${esc(r.kasir_note)}</span></div></div>` : ''}
         ${mode !== 'view' ? flagsHtml(r.flags, lv) : ''}
         ${r.category === 'etoll' && mode !== 'view' ? etoll(r.etoll) : ''}
       </div>
