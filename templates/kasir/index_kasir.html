@@ -13,7 +13,7 @@
     <form class="search" method="get">
       {{ icon('search') }}
       <input type="hidden" name="tab" value="{{ tab }}">
-      <input class="input" name="q" value="{{ q }}" placeholder="No. klaim, sales, project" autocomplete="off">
+      <input class="input" name="q" value="{{ q }}" placeholder="Sales atau project" autocomplete="off">
     </form>
   </div>
   {% if items %}
@@ -23,7 +23,7 @@
     <a class="crow fade-in" href="{{ url_for('kasir.detail', cid=c.id) }}">
       <div class="avatar">{{ c.sales_name|initials }}</div>
       <div class="mid">
-        <b>{{ c.sales_name }} <span class="faint" style="font-weight:600">· {{ c.claim_no }}</span></b>
+        <b>{{ c.sales_name }}</b>
         <small>{{ c.brand_code }} · {{ c.project_code }} {{ c.project_name or '' }}</small>
         <small>
           {% if tab == 'cek' %}{{ p.done }}/{{ p.n }} dicek{% if p.warn %} · <span class="t-amber" style="font-weight:650">{{ p.warn }} bermasalah</span>{% endif %}
