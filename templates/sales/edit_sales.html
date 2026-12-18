@@ -50,7 +50,7 @@
         </div>
         {% if rekening %}
         <div class="rek"><div class="bank">{{ (rekening.bank_name or 'BANK')[:4]|upper }}</div><div class="ellipsis"><b class="num">{{ rekening.bank_account }}</b><small>{{ rekening.bank_holder }}</small></div></div>
-        {% else %}
+        {% elif me.role not in ('super', 'kasir') %}
         <div class="rek missing"><div><b>Rekening belum terdaftar</b><small>Hubungi admin</small></div></div>
         {% endif %}
       </div>
