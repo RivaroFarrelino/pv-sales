@@ -16,7 +16,7 @@
   </div>
   <div class="clist" id="list"></div>
 </div>
-<script type="application/json" id="data">{{ {'users': users, 'brands': brands, 'depts': depts, 'roles': roles}|tojson }}</script>
+<script type="application/json" id="data">{{ {'users': users, 'brands': brands, 'depts': depts, 'roles': roles, 'use_atasan': use_atasan}|tojson }}</script>
 {% endblock %}
 {% block scripts %}
 <script>
@@ -30,7 +30,7 @@
     const list = users.filter((u) => (!role || u.role === role) && (!q || [u.name, u.username, u.sales_code].some((v) => (v || '').toLowerCase().includes(q))));
     $('#list').innerHTML = list.map((u) => {
       const bank = u.bank_account || u.sync_bank_account;
-      return `<div class="crow" data-id="${u.id}" style="cursor:pointer;${u.active ? '' : 'opacity:.5'}"><div class="avatar">${esc((u.name || '?').split(' ').map((p) => p[0]).slice(0, 2).join('').toUpperCase())}</div><div class="mid"><b>${esc(u.name)}</b><small>@${esc(u.username)} · ${esc(D.roles[u.role])}${u.atasan_name ? ' · atasan ' + esc(u.atasan_name) : ''}</small>${bank ? '' : '<small class="t-red" style="font-weight:650">Rekening kosong</small>'}</div><div class="end"><small class="faint">${esc(u.sales_code || '')}</small></div></div>`;
+      return `<div class="crow" data-id="${u.id}" style="cursor:pointer;${u.active ? '' : 'opacity:.5'}"><div class="avatar">${esc((u.name || '?').split(' ').map((p) => p[0]).slice(0, 2).join('').toUpperCase())}</div><div class="mid"><b>${esc(u.name)}</b><small>@${esc(u.username)} · ${esc(D.roles[u.role] || u.role)}${D.use_atasan && u.atasan_name ? ' · atasan ' + esc(u.atasan_name) : ''}</small>${bank ? '' : '<small class="t-red" style="font-weight:650">Rekening kosong</small>'}</div><div class="end"><small class="faint">${esc(u.sales_code || '')}</small></div></div>`;
     }).join('') || '<div class="empty"><h3>Tidak ada pengguna</h3></div>';
   }
   function showPin(name, pin) {
@@ -39,15 +39,15 @@
   function form(u) {
     const isNew = !u;
     u = u || { role: 'sales', active: 1 };
-    const atasans = users.filter((x) => ['atasan', 'admin'].includes(x.role) && x.id !== u.id && x.active).map((x) => ({ id: x.id, label: x.name }));
+    const atasans = users.filter((x) => ['atasan', 'super'].includes(x.role) && x.id !== u.id && x.active).map((x) => ({ id: x.id, label: x.name }));
     const synced = u.sync_bank_account ? `<div class="flagline info"><span>Dari BC: ${esc(u.sync_bank_name || '')} ${esc(u.sync_bank_account)} · ${esc(u.sync_bank_holder || '')}</span></div>` : '';
     const s = sheet({
       title: isNew ? 'Tambah pengguna' : u.name,
       body: `<div class="stack">
         <div class="grid2"><div class="field"><label>Nama</label><input class="input" data-k="name" value="${esc(u.name || '')}"></div>
         <div class="field"><label>Username</label><input class="input" data-k="username" value="${esc(u.username || '')}" autocapitalize="none"></div></div>
-        <div class="grid2"><div class="field"><label>Role</label><select class="select" data-k="role">${Object.entries(D.roles).map(([k, v]) => `<option value="${k}" ${k === u.role ? 'selected' : ''}>${v}</option>`).join('')}</select></div>
-        <div class="field"><label>Atasan</label><select class="select" data-k="atasan_id">${opt(atasans, u.atasan_id, 'Langsung ke kasir')}</select></div></div>
+        <div class="${D.use_atasan ? 'grid2' : ''}"><div class="field"><label>Role</label><select class="select" data-k="role">${Object.entries(D.roles).map(([k, v]) => `<option value="${k}" ${k === u.role ? 'selected' : ''}>${v}</option>`).join('')}</select></div>
+        ${D.use_atasan ? `<div class="field"><label>Atasan</label><select class="select" data-k="atasan_id">${opt(atasans, u.atasan_id, 'Langsung ke kasir')}</select></div>` : ''}</div>
         <div class="grid2"><div class="field"><label>Kode sales</label><input class="input" data-k="sales_code" value="${esc(u.sales_code || '')}" autocapitalize="characters"></div>
         <div class="field"><label>Brand default</label><select class="select" data-k="default_brand">${opt(D.brands, u.default_brand, '-')}</select></div></div>
         <div class="field"><label>Dept default</label><select class="select" data-k="default_dept">${opt(D.depts, u.default_dept, '-')}</select></div>
