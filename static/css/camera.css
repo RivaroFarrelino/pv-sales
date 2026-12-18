@@ -1,19 +1,20 @@
 .cam-body{background:#000;overflow:hidden;height:100dvh;overscroll-behavior:none}
 .cam{position:fixed;inset:0;background:#000;color:#fff;overflow:hidden;user-select:none;-webkit-user-select:none}
-.cam video,.cam .frozen{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
-.cam .frozen{z-index:1;animation:freeze .35s ease}
-@keyframes freeze{from{filter:brightness(1.6)}to{filter:none}}
+.cam video{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;transition:filter .3s}
+.cam.scanning video{filter:blur(8px) brightness(.55)}
+.frame .frozen{position:absolute;inset:0;width:100%;height:100%;object-fit:contain;border-radius:20px;background:rgba(11,15,23,.92);z-index:0;animation:dropin .45s cubic-bezier(.2,.9,.3,1)}
+@keyframes dropin{0%{transform:scale(1.9);opacity:0;filter:brightness(1.6)}60%{opacity:1}100%{transform:none;opacity:1;filter:none}}
 
 .shade{position:absolute;inset:0;z-index:2;display:flex;align-items:center;justify-content:center;padding:96px 28px 210px;pointer-events:none}
 .frame{position:relative;width:min(100%,380px);aspect-ratio:3/4.2;max-height:100%;border-radius:22px;box-shadow:0 0 0 200vmax rgba(0,0,0,.42);transition:box-shadow .3s}
-.frame .c{position:absolute;width:30px;height:30px;border:3px solid #fff;filter:drop-shadow(0 0 6px rgba(0,0,0,.35))}
+.frame .c{position:absolute;z-index:2;width:30px;height:30px;border:3px solid #fff;filter:drop-shadow(0 0 6px rgba(0,0,0,.35))}
 .frame .tl{top:-2px;left:-2px;border-right:0;border-bottom:0;border-top-left-radius:22px}
 .frame .tr{top:-2px;right:-2px;border-left:0;border-bottom:0;border-top-right-radius:22px}
 .frame .bl{bottom:-2px;left:-2px;border-right:0;border-top:0;border-bottom-left-radius:22px}
 .frame .br{bottom:-2px;right:-2px;border-left:0;border-top:0;border-bottom-right-radius:22px}
 .cam.scanning .frame .c{border-color:#34d399}
 .cam.scanning .frame{box-shadow:0 0 0 200vmax rgba(0,0,0,.55),0 0 0 2px rgba(52,211,153,.55)}
-.scanline{position:absolute;left:4%;right:4%;height:3px;border-radius:3px;background:#34d399;box-shadow:0 0 14px 3px rgba(52,211,153,.75);top:0;animation:sweep 1.6s cubic-bezier(.45,0,.55,1) infinite alternate}
+.scanline{position:absolute;z-index:3;left:4%;right:4%;height:3px;border-radius:3px;background:#34d399;box-shadow:0 0 14px 3px rgba(52,211,153,.75);top:0;animation:sweep 1.6s cubic-bezier(.45,0,.55,1) infinite alternate}
 .scanline::after{content:"";position:absolute;left:0;right:0;bottom:3px;height:70px;background:linear-gradient(to top,rgba(52,211,153,.28),rgba(52,211,153,0))}
 @keyframes sweep{from{top:2%}to{top:97%}}
 
