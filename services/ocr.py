@@ -15,7 +15,7 @@ SCHEMA = {
     "type": "object",
     "additionalProperties": False,
     "required": [
-        "is_receipt", "category", "merchant", "title", "receipt_no", "trx_code",
+        "is_receipt", "category", "merchant", "title", "receipt_no", "receipt_no_sure", "trx_code",
         "trx_datetime", "amount", "handwritten", "edited_suspect", "quality", "fuel", "etoll", "notes",
     ],
     "properties": {
@@ -24,6 +24,7 @@ SCHEMA = {
         "merchant": {"type": "string"},
         "title": {"type": "string"},
         "receipt_no": {"type": "string"},
+        "receipt_no_sure": {"type": "boolean"},
         "trx_code": {"type": "string"},
         "trx_datetime": {"type": "string"},
         "amount": NUM,
@@ -80,8 +81,12 @@ ATURAN UMUM
 - category: etoll (tol/e-toll/e-money/flazz/brizzi/tapcash untuk tol), bbm (SPBU, Pertamina, Shell, BP, Vivo, solar, pertalite, pertamax), makan (restoran, kafe, warung, minuman, GoFood/GrabFood), parkir, hotel (penginapan), transport (taksi, ojek online, kereta, pesawat, travel, bus, kapal), lainnya.
 - merchant: nama toko/SPBU/restoran/operator tol persis seperti tertulis (contoh "SPBU 34.171.02", "Solaria Grand Indonesia", "Jasa Marga").
 - title: label singkat & jelas maks 40 karakter dalam bahasa Indonesia, format "<Jenis> <Merchant/lokasi>". Contoh: "Makan Solaria", "BBM Pertamax SPBU 34.171.02", "Tol Cikunir - Cikampek", "Parkir Mall Kelapa Gading".
-- receipt_no: nomor struk/nota/invoice/bill/order ID/no. transaksi utama yang tertera (contoh "No: 0012345", "Bill #A-1029", "Order ID GF-123..."). Salin apa adanya tanpa label.
-- trx_code: kode unik lain bila ada (approval code, ref no, RRN, trace no, kode booking, nomor shift+transaksi SPBU). Kosongkan bila tidak ada.
+- receipt_no: HANYA nomor yang unik untuk TRANSAKSI INI, yaitu nomor yang akan berbeda di setiap struk dari toko yang sama. Contoh label: "No. Transaksi", "No. Trans", "Trans No", "No. Struk", "No. Nota", "Receipt No", "Bill No", "Invoice No", "Order ID", "ID Transaksi", "No. Ref". Salin apa adanya tanpa label.
+  BUKAN receipt_no (jangan pernah diisi dengan ini): nomor SPBU/pom bensin (format XX.XXX.XX atau XX.XXX.XXX, contoh 34.171.02), kode/nomor toko atau cabang, NPWP, nomor telepon, ID/nama kasir, nomor pompa/nozzle, nomor shift saja, nomor meja, nomor plat kendaraan, nomor kartu, kode produk, tanggal/jam.
+  Struk BBM Pertamina/Shell/BP/Vivo: nomor SPBU di bagian atas BUKAN nomor struk. Ambil "No. Trans"/"No. Transaksi"/"Trans. No" (biasanya berupa angka panjang di dekat Shift/Waktu). Kalau tidak ada nomor transaksi yang jelas, kosongkan.
+  Kalau ragu sedikit pun nomor itu unik per transaksi, isi "" (kosong). Lebih baik kosong daripada salah.
+- receipt_no_sure: true hanya kalau kamu yakin receipt_no adalah nomor unik transaksi sesuai aturan di atas. false kalau ragu atau receipt_no kosong.
+- trx_code: kode unik transaksi lain bila ada (approval code, RRN, trace no, kode booking, ID transaksi QRIS/EDC). Aturan sama seperti receipt_no: jangan isi nomor SPBU, toko, kasir, pompa, atau kartu. Kalau ragu, kosongkan.
 - trx_datetime: waktu transaksi format "YYYY-MM-DD HH:MM" (24 jam). Format tanggal Indonesia biasanya DD/MM/YYYY atau DD-MM-YY. Kalau hanya ada tanggal, isi "YYYY-MM-DD". Untuk e-toll isi waktu transaksi PERTAMA.
 - amount: total yang BENAR-BENAR DIBAYAR dalam Rupiah (grand total setelah pajak, service, diskon). Bukan subtotal, bukan uang tunai yang diberikan, bukan kembalian. Format Indonesia: titik = pemisah ribuan, koma = desimal ("Rp 56.050" = 56050, "1.250.000,00" = 1250000). Untuk e-toll: jumlah semua tarif tol yang ada di foto (bukan saldo, bukan top up).
 - handwritten: true bila nota tulisan tangan / kuitansi manual.
